@@ -1,0 +1,291 @@
+.domain-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.domain-header h1 {
+  margin: 0;
+  font: 700 clamp(24px, 4vw, 30px) Manrope, sans-serif;
+  letter-spacing: -.7px;
+}
+
+.domain-header p {
+  margin: 5px 0 0;
+  color: #5f6b65;
+  font-size: 14px;
+}
+
+.domain-page .primary-button,
+.domain-page .cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 13px;
+}
+
+.domain-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.domain-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 300px);
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #dbe4df;
+  border-radius: 8px;
+  color: #5f6b65;
+}
+
+.domain-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.domain-type-filter {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #dbe4df;
+  border-radius: 8px;
+  background: #f5f7f6;
+}
+
+.domain-type-filter button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5f6b65;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.domain-type-filter button[aria-pressed="true"] {
+  background: #e2f1ed;
+  color: #126f63;
+}
+
+.domain-list-note {
+  margin-left: auto;
+  color: #5f6b65;
+  font-size: 13px;
+}
+
+.domain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.domain-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.domain-row + .domain-row {
+  border-top: 1px solid var(--line);
+}
+
+.domain-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.domain-item strong {
+  font: 700 15px Manrope, sans-serif;
+}
+
+.domain-item p {
+  margin: 4px 0 0;
+  color: #5f6b65;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.domain-tags,
+.domain-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.domain-tags {
+  margin-top: 8px;
+}
+
+.domain-row-actions {
+  flex-shrink: 0;
+}
+
+.domain-tag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eef1f0;
+  color: #505d57;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.domain-tag-income {
+  background: #e8f5f1;
+  color: #126f63;
+}
+
+.domain-tag-expense {
+  background: #fff1eb;
+  color: #985032;
+}
+
+.domain-page .domain-remove {
+  color: #a0392f;
+}
+
+.domain-feedback {
+  color: #126f63;
+  font-size: 14px;
+}
+
+.domain-feedback:not(:empty) {
+  margin-bottom: 12px;
+}
+
+.domain-list-state {
+  margin: 0;
+  padding: 24px 18px;
+  color: #5f6b65;
+  font-size: 14px;
+}
+
+.domain-list-state p {
+  margin: 0 0 10px;
+}
+
+.domain-dialog {
+  width: min(calc(100% - 24px), 460px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  color: var(--ink);
+}
+
+.domain-dialog::backdrop {
+  background: #192c2780;
+}
+
+.domain-dialog .modal-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.domain-dialog h2 {
+  margin: 0;
+  font: 700 20px Manrope, sans-serif;
+}
+
+.domain-dialog .icon-button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.domain-dialog .modal-description,
+.domain-dialog .domain-form-error {
+  color: #5f6b65;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.domain-dialog .domain-form-error {
+  color: #a0392f;
+}
+
+.domain-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.domain-fields .form-field {
+  font-size: 13px;
+}
+
+.domain-fields :is(input, select, textarea) {
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #dbe4df;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.domain-fields textarea {
+  resize: vertical;
+}
+
+.domain-dialog .domain-danger {
+  border-color: #a0392f;
+  background: #a0392f;
+}
+
+.domain-dialog button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+@media (max-width: 620px) {
+  .domain-page {
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+
+  .domain-header .primary-button,
+  .domain-search,
+  .domain-type-filter {
+    width: 100%;
+  }
+
+  .domain-type-filter button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+
+  .domain-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .domain-row-actions {
+    width: 100%;
+  }
+
+  .domain-row-actions button {
+    flex: 1;
+  }
+}

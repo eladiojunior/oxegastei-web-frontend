@@ -1,10 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import { authApi, type LoginResponse } from './services/auth'
+import { LegalLinks } from './LegalPage'
 
 type AuthView = 'login' | 'register' | 'activate' | 'login-code'
 
-export default function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: LoginResponse) => void }) {
+export default function AuthScreen({ onAuthenticated, initialMessage = '' }: {
+  onAuthenticated: (session: LoginResponse) => void
+  initialMessage?: string
+}) {
   const [view, setView] = useState<AuthView>('login')
   const [name, setName] = useState('')
   const [rememberEmail, setRememberEmail] = useState(() => localStorage.getItem('gfin.rememberEmail') === 'true')
@@ -14,7 +18,7 @@ export default function AuthScreen({ onAuthenticated }: { onAuthenticated: (sess
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(initialMessage)
 
   function changeView(next: AuthView) {
     setView(next)
@@ -136,7 +140,7 @@ export default function AuthScreen({ onAuthenticated }: { onAuthenticated: (sess
           {view === 'activate' && <button className="auth-secondary-action" type="button" onClick={resendActivation} disabled={loading}>Não recebeu o e-mail? <strong>Reenviar código</strong></button>}
           {view === 'login-code' && <button className="auth-secondary-action" type="button" onClick={sendLoginCode} disabled={loading}>Não recebeu? <strong>Enviar novamente</strong></button>}
           {view === 'login' ? <p className="auth-switch">Ainda não tem uma conta? <button onClick={() => changeView('register')}>Criar conta gratuita</button></p> : view === 'register' ? <p className="auth-switch">Já tem uma conta? <button onClick={() => changeView('login')}>Entrar</button></p> : null}
-          <div className="auth-legal">Ao continuar, você concorda com nossos <button type="button" onClick={() => setMessage('Os termos de uso estarão disponíveis em breve.')}>Termos de Uso</button> e <button type="button" onClick={() => setMessage('A política de privacidade estará disponível em breve.')}>Política de Privacidade</button>.</div>
+          <nav className="auth-legal auth-legal-links" aria-label="Termos e privacidade"><LegalLinks /></nav>
         </div>
         <footer className="auth-copyright">© 2026 Oxe, Gastei! · Feito para sua vida real.</footer>
       </section>

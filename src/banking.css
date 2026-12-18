@@ -1,0 +1,59 @@
+.banking-page .domain-header {
+  flex-wrap: wrap;
+}
+
+.banking-page .banking-actions {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+.banking-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.banking-form-grid input {
+  width: 100%;
+  min-width: 0;
+}
+
+.banking-card-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.banking-card-types legend {
+  color: #5f6b65;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.banking-card-types label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.banking-card-types input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+@media (max-width: 620px) {
+  .banking-page .banking-actions {
+    justify-content: flex-start;
+  }
+
+  .banking-page .banking-actions button {
+    flex: 1 1 auto;
+  }
+}

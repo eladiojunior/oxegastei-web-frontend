@@ -1,7 +1,7 @@
 {
   "name": "oxegastei-web-frontend",
   "version": "1.0.0",
-  "description": "Oxe, Gastei! — gerenciamento financeiro pessoal",
+  "description": "Oxe, Gastei — gerenciamento financeiro pessoal",
   "private": true,
   "type": "module",
   "scripts": {

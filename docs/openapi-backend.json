@@ -1,0 +1,3658 @@
+---
+openapi: 3.1.0
+components:
+  schemas:
+    CartaoCreditoEdicaoModel:
+      type: object
+      properties:
+        idContaCorrente:
+          type: string
+        numeroCartaoCredito:
+          type: string
+        nomeCartaoCredito:
+          type: string
+        dataValidadeCartaoCredito:
+          type: string
+        valorLimiteCartaoCredito:
+          type: number
+          format: double
+        hasCartaoCredito:
+          type: boolean
+        hasCartaoPrePago:
+          type: boolean
+        hasCartaoDebito:
+          type: boolean
+        diaVencimentoCartaoCredito:
+          type: integer
+          format: int32
+        nomeProprietarioCartaoCredito:
+          type: string
+    CodigoEmailRequest:
+      type: object
+      properties:
+        emailUsuario:
+          type: string
+        codigoToken:
+          type: string
+    ContaCorrenteEdicaoModel:
+      type: object
+      properties:
+        numeroBanco:
+          type: integer
+          format: int32
+        nomeBanco:
+          type: string
+        numeroAgencia:
+          type: string
+        numeroContaCorrente:
+          type: string
+        nomeTitularConta:
+          type: string
+        valorLimiteConta:
+          type: number
+          format: double
+    CorrentistaEdicaoModel:
+      type: object
+      properties:
+        nomeBanco:
+          type: string
+        numeroAgencia:
+          type: string
+        numeroContaCorrente:
+          type: string
+        nomeCorrentista:
+          type: string
+        observacao:
+          type: string
+    DespesaFixaEdicaoModel:
+      type: object
+      properties:
+        idNaturezaContaDespesaFixa:
+          type: string
+        idFormaLancamento:
+          type: string
+        descricaoDespesaFixa:
+          type: string
+        diaVencimentoDespesaFixa:
+          type: integer
+          format: int32
+        valorDespesaFixa:
+          type: number
+          format: double
+    DespesaFixaModel:
+      type: object
+      properties:
+        idDespesaFixa:
+          type: string
+        idNaturezaContaDespesaFixa:
+          type: string
+        descricaoDespesaFixa:
+          type: string
+        diaVencimentoDespesaFixa:
+          type: integer
+          format: int32
+        valorDespesaFixa:
+          type: number
+          format: double
+        codigoTipoSituacaoDespesaFixa:
+          type: integer
+          format: int32
+        idFormaLancamento:
+          type: string
+        dataHoraRegistroDespesaFixa:
+          type: string
+    DespesaMensalEdicaoModel:
+      type: object
+      properties:
+        idDespesaFixa:
+          type: string
+        idNaturezaContaDespesa:
+          type: string
+        descricaoDespesa:
+          type: string
+        dataVencimentoDespesa:
+          type: string
+        valorDespesa:
+          type: number
+          format: double
+        idFormaLancamento:
+          type: string
+        codigoVinculoFormaLiquidacao:
+          type: string
+        textoObservacaoDespesa:
+          type: string
+        numeroParcelas:
+          type: integer
+          format: int32
+    DespesaMensalModel:
+      type: object
+      properties:
+        idDespesaMensal:
+          type: string
+        idUsuario:
+          type: string
+        idDespesaFixa:
+          type: string
+        idNaturezaContaDespesa:
+          type: string
+        hasDespesaParcelada:
+          type: boolean
+        codigoDespesaParcelada:
+          type: integer
+          format: int32
+        descricaoDespesa:
+          type: string
+        dataVencimentoDespesa:
+          type: string
+        valorDespesa:
+          type: number
+          format: double
+        idFormaLancamento:
+          type: string
+        codigoVinculoFormaLiquidacao:
+          type: string
+        hasDespesaLiquidada:
+          type: boolean
+        textoObservacaoDespesa:
+          type: string
+        dataHoraLiquidacaoDespesa:
+          type: string
+        valorDescontoLiquidacaoDespesa:
+          type: number
+          format: double
+        valorMultaJurosLiquidacaoDespesa:
+          type: number
+          format: double
+        valorTotalLiquidacaoDespesa:
+          type: number
+          format: double
+        dataHoraRegistroDespesa:
+          type: string
+    FormaLancamentoModel:
+      type: object
+      properties:
+        idFormaLancamento:
+          type: string
+        codigoLancamentoConta:
+          type: integer
+          format: int32
+        nomeFormaLancamento:
+          type: string
+        codigoSituacaoFormaLancamento:
+          type: integer
+          format: int32
+        dataHoraRegistroFormaLancamento:
+          type: string
+    HistoricoEstornoModel:
+      type: object
+      description: Dados da liquidação preservados no momento do estorno; datas em
+        UTC ISO-8601.
+      properties:
+        dataHoraEstorno:
+          type: string
+        dataHoraLiquidacao:
+          type: string
+        idFormaLancamento:
+          type: string
+        codigoVinculoFormaLiquidacao:
+          type: string
+        valorTotalLiquidacao:
+          type: number
+        valorDescontoLiquidacao:
+          type: number
+        valorMultaJurosLiquidacao:
+          type: number
+    LiquidacaoDespesaModel:
+      type: object
+      properties:
+        idFormaLancamento:
+          type: string
+        codigoVinculoFormaLiquidacao:
+          type: string
+        valorDesconto:
+          type: number
+          format: double
+        valorMultaJuros:
+          type: number
+          format: double
+    LiquidacaoReceitaModel:
+      type: object
+      properties:
+        idFormaLancamento:
+          type: string
+        valorTotal:
+          type: number
+          format: double
+    LoginRequest:
+      type: object
+      properties:
+        emailUsuario:
+          type: string
+        senhaUsuario:
+          type: string
+        codigoToken:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        nomeUsuario:
+          type: string
+        emailUsuario:
+          type: string
+    NaturezaContaEdicaoModel:
+      type: object
+      properties:
+        codigoTipoLancamentoConta:
+          type: integer
+          format: int32
+        nomeNaturezaConta:
+          type: string
+        descricaoNaturezaConta:
+          type: string
+    NaturezaContaModel:
+      type: object
+      properties:
+        idNaturezaConta:
+          type: string
+        nomeNaturezaConta:
+          type: string
+        codigoTipoLancamentoConta:
+          type: integer
+          format: int32
+        descricaoNaturezaConta:
+          type: string
+        codigoTipoSituacaoNaturezaConta:
+          type: integer
+          format: int32
+        dataHoraRegistroNaturezaConta:
+          type: string
+    ReceitaFixaEdicaoModel:
+      type: object
+      properties:
+        idNaturezaContaReceitaFixa:
+          type: string
+        descricaoReceitaFixa:
+          type: string
+        diaRecebimentoReceitaFixa:
+          type: integer
+          format: int32
+        valorReceitaFixa:
+          type: number
+          format: double
+    ReceitaFixaModel:
+      type: object
+      properties:
+        idReceitaFixa:
+          type: string
+        idUsuario:
+          type: string
+        idNaturezaContaReceitaFixa:
+          type: string
+        descricaoReceitaFixa:
+          type: string
+        diaRecebimentoReceitaFixa:
+          type: integer
+          format: int32
+        valorReceitaFixa:
+          type: number
+          format: double
+        codigoTipoSituacaoReceitaFixa:
+          type: integer
+          format: int32
+        dataHoraRegistroReceitaFixa:
+          type: string
+    ReceitaMensalEdicaoModel:
+      type: object
+      properties:
+        idReceitaFixa:
+          type: string
+        idNaturezaContaReceita:
+          type: string
+        idFormaLancamento:
+          type: string
+        textoDescricaoReceita:
+          type: string
+        dataRecebimentoReceita:
+          type: string
+        valorReceita:
+          type: number
+          format: double
+        textoObservacao:
+          type: string
+    ReceitaMensalModel:
+      type: object
+      properties:
+        idReceitaMensal:
+          type: string
+        idUsuario:
+          type: string
+        idReceitaFixa:
+          type: string
+        idNaturezaContaReceita:
+          type: string
+        idFormaLancamento:
+          type: string
+        textoDescricaoReceita:
+          type: string
+        dataRecebimentoReceita:
+          type: string
+        valorReceita:
+          type: number
+          format: double
+        isReceitaLiquidada:
+          type: boolean
+        dataHoraLiquidacaoReceita:
+          type: string
+        valorTotalLiquidacaoReceita:
+          type: number
+          format: double
+        dataHoraRegistroReceita:
+          type: string
+    SolicitarCodigoLoginRequest:
+      type: object
+      properties:
+        emailUsuario:
+          type: string
+    UsuarioEdicaoModel:
+      type: object
+      properties:
+        nomeUsuario:
+          type: string
+        emailUsuario:
+          type: string
+        senhaUsuario:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: "Token JWT obtido através do endpoint POST /auth/login. Informe\
+        \ o token no formato: Bearer {seu_token}"
+      in: header
+      scheme: bearer
+      bearerFormat: JWT
+    SecurityScheme:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Authentication
+info:
+  contact:
+    name: Oxegastei Support
+  description: "API do Oxegastei para gestao financeira. As respostas seguem o envelope\
+    \ data/mensagens. A maioria dos endpoints requer autenticação via Bearer Token\
+    \ JWT. Use POST /auth/login para obter o token e inclua-o no header Authorization\
+    \ como: Bearer {token}."
+  title: API do Oxegastei
+  version: 1.0.0
+tags:
+- name: Autenticação
+  description: Operações de autenticação de usuários.
+- name: Cartões
+  description: Operações de gerenciamento de cartões de crédito/débito.
+- name: Contas Correntes
+  description: Operações de gerenciamento de contas correntes.
+- name: Correntistas
+  description: Operações de gerenciamento da agenda de correntistas (beneficiários/favorecidos).
+- name: Despesas
+  description: Operações de despesas fixas e mensais do gerenciador financeiro.
+- name: Formas de lançamento
+  description: Operações de gerenciamento das formas de lançamento.
+- name: Natureza de conta
+  description: Operações de naturezas de contas vinculadas as despesas e receitas.
+- name: Receitas
+  description: Operações de receitas fixas e mensais do gerenciador financeiro.
+- name: Usuários
+  description: Operações de gerenciamento de usuários do sistema.
+paths:
+  /api/v1/auth/codigo:
+    post:
+      summary: Solicitar código de login
+      description: Envia um código de seis dígitos ao e-mail de um usuário ativo ou
+        bloqueado.
+      tags:
+      - Autenticação
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitarCodigoLoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Solicitação processada. Um código será enviado quando o e-mail
+            estiver apto para autenticação.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: E-mail não informado.
+          content: {}
+  /api/v1/auth/login:
+    post:
+      summary: Autenticar usuário
+      description: Autentica com e-mail e senha ou com e-mail e código de seis dígitos
+        solicitado em POST /auth/codigo.
+      tags:
+      - Autenticação
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Login realizado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/LoginResponse"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Credenciais inválidas ou regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro interno ao processar autenticação.
+          content: {}
+  /api/v1/cartoes:
+    post:
+      summary: Registrar cartão
+      description: Cria um novo cartão. A conta corrente é opcional (cartões de alimentação/benefício
+        não precisam de conta).
+      tags:
+      - Cartões
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartaoCreditoEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Cartão registrado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar cartão.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar cartões
+      description: Lista cartões do usuário autenticado.
+      tags:
+      - Cartões
+      responses:
+        "200":
+          description: Lista os cartões.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/cartoes/{id}:
+    get:
+      summary: Obter cartão
+      description: Recupera um cartão pelo seu ID.
+      tags:
+      - Cartões
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Cartão recuperado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Cartão não encontrado.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir cartão
+      description: Remove um cartão pelo seu ID.
+      tags:
+      - Cartões
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Cartão excluído com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Cartão não encontrado.
+          content: {}
+        "500":
+          description: Erro ao excluir cartão.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar cartão
+      description: Atualiza os dados de um cartão existente.
+      tags:
+      - Cartões
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartaoCreditoEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Cartão alterado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar cartão.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/cartoes/{id}/situacao/{codigoSituacao}:
+    patch:
+      summary: Alterar situação do cartão
+      description: "Altera a situação do cartão: 1=Ativo, 2=Bloqueado, 3=Cancelado."
+      tags:
+      - Cartões
+      parameters:
+      - name: codigoSituacao
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Situação do cartão alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Situação inválida.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/contas-correntes:
+    post:
+      summary: Registrar conta corrente
+      description: Cria uma nova conta corrente.
+      tags:
+      - Contas Correntes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContaCorrenteEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Conta corrente registrada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar conta corrente.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar contas correntes
+      description: Lista contas correntes do usuário autenticado.
+      tags:
+      - Contas Correntes
+      responses:
+        "200":
+          description: Lista as contas correntes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/contas-correntes/{id}:
+    get:
+      summary: Obter conta corrente
+      description: Recupera uma conta corrente pelo seu ID.
+      tags:
+      - Contas Correntes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Conta corrente recuperada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Conta corrente não encontrada.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir conta corrente
+      description: Remove uma conta corrente. Não permite exclusão se houver cartões
+        vinculados.
+      tags:
+      - Contas Correntes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Conta corrente excluída com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Não foi possível excluir a conta corrente.
+          content: {}
+        "500":
+          description: Erro ao excluir conta corrente.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar conta corrente
+      description: Atualiza os dados de uma conta corrente existente.
+      tags:
+      - Contas Correntes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContaCorrenteEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Conta corrente alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar conta corrente.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/contas-correntes/{id}/ativar:
+    patch:
+      summary: Ativar conta corrente
+      description: Ativa uma conta corrente pelo seu ID.
+      tags:
+      - Contas Correntes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Conta corrente ativada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/contas-correntes/{id}/desativar:
+    patch:
+      summary: Desativar conta corrente
+      description: Desativa uma conta corrente pelo seu ID.
+      tags:
+      - Contas Correntes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Conta corrente desativada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/correntistas:
+    post:
+      summary: Registrar correntista
+      description: Adiciona um novo correntista à agenda.
+      tags:
+      - Correntistas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrentistaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Correntista registrado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar correntista.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar correntistas
+      description: Lista correntistas do usuário autenticado.
+      tags:
+      - Correntistas
+      responses:
+        "200":
+          description: Lista os correntistas.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/correntistas/{id}:
+    get:
+      summary: Obter correntista
+      description: Recupera um correntista pelo seu ID.
+      tags:
+      - Correntistas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Correntista recuperado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Correntista não encontrado.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir correntista
+      description: Remove um correntista da agenda.
+      tags:
+      - Correntistas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Correntista excluído com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Correntista não encontrado.
+          content: {}
+        "500":
+          description: Erro ao excluir correntista.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar correntista
+      description: Atualiza os dados de um correntista existente.
+      tags:
+      - Correntistas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrentistaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Correntista alterado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar correntista.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/fixas:
+    post:
+      summary: Registrar despesa fixa
+      description: Cria uma nova despesa fixa. Um histórico de valor é criado automaticamente.
+      tags:
+      - Despesas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DespesaFixaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Despesa fixa registrada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar despesa fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar despesas fixas
+      description: Lista as despesas fixas ativas do usuário autenticado.
+      tags:
+      - Despesas
+      responses:
+        "200":
+          description: Lista as despesas fixas ativas.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DespesaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "500":
+          description: Erro ao listar as despesas fixas.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/fixas/{id}:
+    get:
+      summary: Obter despesa fixa
+      description: Recupera uma despesa fixa pelo seu ID.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Despesa fixa recuperada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Despesa fixa não encontrada.
+          content: {}
+        "500":
+          description: Erro ao recuperar despesa fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir despesa fixa
+      description: Remove logicamente (se houver despesas mensais vinculadas) ou fisicamente
+        uma despesa fixa.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Despesa fixa excluída (lógica ou física).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao excluir despesa fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar despesa fixa
+      description: Edita uma despesa fixa pelo seu ID. Passe hasGravarHistorico=true
+        para registrar histórico de valor.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: hasGravarHistorico
+        in: query
+        schema:
+          type: boolean
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DespesaFixaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Despesa fixa alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar despesa fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/mensais:
+    post:
+      summary: Registrar despesa mensal
+      description: "Cria uma despesa mensal ou parcelas mensais; valorDespesa é o\
+        \ total, dividido em centavos, com o restante na última parcela."
+      tags:
+      - Despesas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DespesaMensalEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Despesa(s) mensal(is) registrada(s) com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DespesaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar despesa mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar despesas mensais
+      description: Lista as despesas do mês/ano informados do usuário autenticado.
+      tags:
+      - Despesas
+      parameters:
+      - name: ano
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: mes
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Lista as despesas mensais do período.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DespesaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "500":
+          description: Erro ao listar despesas mensais.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/mensais/{id}:
+    get:
+      summary: Obter despesa mensal
+      description: Recupera uma despesa mensal pelo seu ID.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Despesa mensal recuperada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Despesa mensal não encontrada.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir despesa mensal
+      description: Remove uma despesa mensal não liquidada.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Despesa mensal excluída com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Não foi possível excluir a despesa mensal.
+          content: {}
+        "500":
+          description: Erro ao excluir despesa mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar despesa mensal
+      description: Atualiza dados de uma despesa mensal não liquidada.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DespesaMensalEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Despesa mensal alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar despesa mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/mensais/{id}/estornar:
+    post:
+      summary: Estornar liquidação
+      description: Retorna o lançamento ao estado pendente e preserva a liquidação
+        no histórico de estornos.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Liquidação estornada; lançamento pendente.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: "Lançamento inexistente, pendente ou alterado simultaneamente."
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/mensais/{id}/historico-estornos:
+    get:
+      summary: Consultar histórico de estornos
+      description: Retorna os dados das liquidações estornadas do lançamento do usuário
+        autenticado.
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "Histórico de liquidações estornadas, em ordem de registro."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HistoricoEstornoModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Lançamento não encontrado.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/despesas/mensais/{id}/liquidar:
+    post:
+      summary: Liquidar despesa mensal
+      description: "Registra o pagamento de uma despesa mensal com desconto, multa/juros\
+        \ e forma de pagamento."
+      tags:
+      - Despesas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiquidacaoDespesaModel"
+        required: true
+      responses:
+        "200":
+          description: Despesa mensal liquidada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DespesaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Despesa já liquidada ou dados inválidos.
+          content: {}
+        "500":
+          description: Erro ao liquidar despesa mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/formas-lancamento:
+    get:
+      summary: Listar formas de lançamento
+      description: Lista as formas do usuário autenticado.
+      tags:
+      - Formas de lançamento
+      responses:
+        "200":
+          description: Lista as formas de lançamento.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FormaLancamentoModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+    post:
+      summary: Registrar forma de lançamento
+      description: Cria uma forma para o usuário autenticado.
+      tags:
+      - Formas de lançamento
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormaLancamentoModel"
+        required: true
+      responses:
+        "200":
+          description: Forma de lançamento registrada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/FormaLancamentoModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/formas-lancamento/{id}:
+    get:
+      summary: Obter forma de lançamento
+      description: Recupera uma forma do usuário autenticado pelo ID.
+      tags:
+      - Formas de lançamento
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Forma de lançamento recuperada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/FormaLancamentoModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Forma de lançamento não encontrada ou identificador inválido.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir forma de lançamento
+      description: Remove ou inativa uma forma do usuário autenticado.
+      tags:
+      - Formas de lançamento
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Forma de lançamento excluída ou inativada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Forma de lançamento não encontrada ou identificador inválido.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar forma de lançamento
+      description: Atualiza uma forma do usuário autenticado.
+      tags:
+      - Formas de lançamento
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormaLancamentoModel"
+        required: true
+      responses:
+        "200":
+          description: Forma de lançamento alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/FormaLancamentoModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/natureza-conta:
+    post:
+      summary: Registar Natureza de Conta
+      description: Registra uma nova natureza de conta.
+      tags:
+      - Natureza de conta
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NaturezaContaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Despesa fixa reistrada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/NaturezaContaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida para registro de nova despesa
+            fixa.
+          content: {}
+        "500":
+          description: Erro ao registrar nova despesa fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar Naturezas de Conta
+      description: "Lista as naturezas de contas ativas, caso não exista será retornado\
+        \ uma lista vazia."
+      tags:
+      - Natureza de conta
+      responses:
+        "200":
+          description: Lista as naturezas de contas (ativas) existentes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/NaturezaContaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "500":
+          description: Erro ao listar as naturezas de contas (ativas) existentes.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/natureza-conta/{id}:
+    get:
+      summary: Recuperar Natureza de Conta
+      description: "Recupera uma natureza de conta pelo seu ID, caso não exista será\
+        \ retornado um objeto vazio."
+      tags:
+      - Natureza de conta
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "Natureza de conta, pelo ID, recuperada com sucesso."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/NaturezaContaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "500":
+          description: Erro ao recuperar uma natureza de conta pelo ID.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir Natureza de Conta
+      description: "Remove uma natureza de conta pelo seu ID, logicamente (se tiver\
+        \ vínculos) ou fisicamente."
+      tags:
+      - Natureza de conta
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Natureza de conta excluída com sucesso (logicamente ou física).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida para excluir natureza de conta.
+          content: {}
+        "500":
+          description: Erro ao excluir natureza de conta.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar Natureza de Conta
+      description: Edita uma natureza de conta pelo ID.
+      tags:
+      - Natureza de conta
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NaturezaContaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Natureza de conta alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/NaturezaContaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida para alterar natureza de conta.
+          content: {}
+        "500":
+          description: Erro ao alterar natureza de conta.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/fixas:
+    post:
+      summary: Registrar receita fixa
+      description: Cria uma nova receita fixa. Um histórico de valor é criado automaticamente.
+      tags:
+      - Receitas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceitaFixaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Receita fixa registrada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar receita fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar receitas fixas
+      description: Lista as receitas fixas ativas do usuário autenticado.
+      tags:
+      - Receitas
+      responses:
+        "200":
+          description: Lista as receitas fixas ativas.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReceitaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/fixas/{id}:
+    get:
+      summary: Obter receita fixa
+      description: Recupera uma receita fixa pelo seu ID.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Receita fixa recuperada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Receita fixa não encontrada.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir receita fixa
+      description: Remove logicamente (se houver receitas mensais vinculadas) ou fisicamente
+        uma receita fixa.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Receita fixa excluída (lógica ou física).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao excluir receita fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar receita fixa
+      description: Edita uma receita fixa pelo seu ID. Passe hasGravarHistorico=true
+        para registrar histórico de valor.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: hasGravarHistorico
+        in: query
+        schema:
+          type: boolean
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceitaFixaEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Receita fixa alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaFixaModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar receita fixa.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/mensais:
+    post:
+      summary: Registrar receita mensal
+      description: Cria uma nova receita mensal.
+      tags:
+      - Receitas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceitaMensalEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Receita mensal registrada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar receita mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+    get:
+      summary: Listar receitas mensais
+      description: Lista as receitas do mês/ano informados do usuário autenticado.
+      tags:
+      - Receitas
+      parameters:
+      - name: ano
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: mes
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Lista as receitas mensais do período.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReceitaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/mensais/{id}:
+    get:
+      summary: Obter receita mensal
+      description: Recupera uma receita mensal pelo seu ID.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Receita mensal recuperada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Receita mensal não encontrada.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir receita mensal
+      description: Remove uma receita mensal não liquidada.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Receita mensal excluída com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Não foi possível excluir a receita mensal.
+          content: {}
+        "500":
+          description: Erro ao excluir receita mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar receita mensal
+      description: Atualiza dados de uma receita mensal não liquidada.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceitaMensalEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Receita mensal alterada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar receita mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/mensais/{id}/estornar:
+    post:
+      summary: Estornar liquidação
+      description: Retorna o lançamento ao estado pendente e preserva a liquidação
+        no histórico de estornos.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Liquidação estornada; lançamento pendente.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: "Lançamento inexistente, pendente ou alterado simultaneamente."
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/mensais/{id}/historico-estornos:
+    get:
+      summary: Consultar histórico de estornos
+      description: Retorna os dados das liquidações estornadas do lançamento do usuário
+        autenticado.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "Histórico de liquidações estornadas, em ordem de registro."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HistoricoEstornoModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Lançamento não encontrado.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/receitas/mensais/{id}/liquidar:
+    post:
+      summary: Liquidar receita mensal
+      description: Registra a liquidação (recebimento) de uma receita mensal.
+      tags:
+      - Receitas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiquidacaoReceitaModel"
+        required: true
+      responses:
+        "200":
+          description: Receita mensal liquidada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ReceitaMensalModel"
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Receita já liquidada ou dados inválidos.
+          content: {}
+        "500":
+          description: Erro ao liquidar receita mensal.
+          content: {}
+      security:
+      - bearerAuth: []
+  /api/v1/usuarios:
+    post:
+      summary: Registrar usuário
+      description: Cria um novo usuário no sistema. Este endpoint é público e não
+        requer autenticação.
+      tags:
+      - Usuários
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsuarioEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Usuário registrado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao registrar usuário.
+          content: {}
+    get:
+      summary: Listar usuários
+      description: Retorna apenas o usuário autenticado.
+      tags:
+      - Usuários
+      responses:
+        "200":
+          description: Lista o usuário autenticado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+      security:
+      - bearerAuth: []
+  /api/v1/usuarios/ativar:
+    put:
+      summary: Ativar usuário
+      description: Valida o código de seis dígitos enviado ao e-mail no cadastro.
+      tags:
+      - Usuários
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodigoEmailRequest"
+        required: true
+      responses:
+        "200":
+          description: E-mail validado e usuário ativado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: E-mail ou código de ativação inválido ou expirado.
+          content: {}
+  /api/v1/usuarios/{id}:
+    get:
+      summary: Obter usuário
+      description: Recupera um usuário pelo seu ID.
+      tags:
+      - Usuários
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Usuário recuperado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Usuário não encontrado.
+          content: {}
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Excluir usuário
+      description: Inativa um usuário pelo seu ID.
+      tags:
+      - Usuários
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Usuário inativado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Usuário não encontrado.
+          content: {}
+        "500":
+          description: Erro ao excluir usuário.
+          content: {}
+      security:
+      - bearerAuth: []
+    put:
+      summary: Alterar usuário
+      description: Atualiza os dados de um usuário existente.
+      tags:
+      - Usuários
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsuarioEdicaoModel"
+        required: true
+      responses:
+        "200":
+          description: Usuário alterado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {}
+                  mensagens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tipo:
+                          type: string
+                          enum:
+                          - INFO
+                          - ALERTA
+                          - ERRO
+                        codigo:
+                          type: string
+                          pattern: "^(INF|ALT|ERR)-[0-9]{4}$"
+                        mensagem:
+                          type: string
+                      required:
+                      - tipo
+                      - codigo
+                      - mensagem
+                required:
+                - data
+                - mensagens
+                description: Envelope padrão de resposta da API.
+        "400":
+          description: Regra de negócio não atendida.
+          content: {}
+        "500":
+          description: Erro ao alterar usuário.
+          content: {}
+      security:
+      - bearerAuth: []

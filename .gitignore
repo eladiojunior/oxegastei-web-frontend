@@ -9,3 +9,7 @@
 
 # Cópia local do projeto C# usada como referência.
 /docs/legado_web_csharp_adonet/
+/.agents/
+/.codex/
+/.impeccable/
+/.opencode/

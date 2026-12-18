@@ -1,0 +1,58 @@
+.profile-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.profile-panel .domain-feedback:not(:empty) {
+  margin: 12px 0 0;
+}
+
+.profile-page .domain-dialog .modal-actions button,
+.profile-access-dialog .cancel-button {
+  min-height: 44px;
+}
+
+.profile-page .profile-access-dialog {
+  width: min(calc(100% - 24px), 580px);
+}
+
+.profile-access-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-access-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.profile-access-list dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .75fr) minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.profile-access-list dt {
+  color: #5f6b65;
+}
+
+.profile-access-list dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 440px) {
+  .profile-access-list dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-access-list dl div:first-child {
+    grid-column: 1 / -1;
+  }
+}

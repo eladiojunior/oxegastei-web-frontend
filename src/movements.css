@@ -1,0 +1,270 @@
+.movements-toolbar {
+  align-items: center;
+}
+
+.movement-period {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.movement-period .icon-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.movement-period span {
+  min-width: 145px;
+}
+
+.movement-actions {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+.movement-shortcut-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 4px;
+}
+
+.movement-shortcut-actions .primary-button {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.movement-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.movement-form-grid input {
+  min-width: 0;
+  width: 100%;
+}
+
+.movement-date {
+  position: relative;
+}
+
+.movement-date:has(button) input[type="text"] {
+  padding-inline-end: 46px;
+}
+
+.movement-dialog .movement-date .icon-button {
+  position: absolute;
+  inset: 0 0 0 auto;
+}
+
+.movement-dialog .movement-date .movement-date-picker {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.movement-editor {
+  width: min(calc(100% - 24px), 560px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+}
+
+.movement-editor[open],
+.movement-editor > form {
+  display: flex;
+  flex-direction: column;
+}
+
+.movement-editor .modal-heading {
+  flex: none;
+  margin: 0;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.movement-editor > form {
+  min-height: 0;
+}
+
+.movement-editor .movement-dialog-body {
+  min-height: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.movement-editor .modal-actions {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.movement-editor form > .domain-form-error {
+  flex: none;
+  max-height: 25dvh;
+  overflow: auto;
+  margin: 0 16px 8px;
+}
+
+.movement-editor .modal-actions button {
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.movement-payment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.movement-payment .movement-flag {
+  min-width: 0;
+  margin: 0;
+}
+
+.movement-installments {
+  grid-column: 1 / -1;
+}
+
+.movement-installments .form-field {
+  max-width: 220px;
+  margin-bottom: 4px;
+}
+
+.movement-form-hint {
+  margin: 4px 0;
+  color: #4c5b54;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.movement-optional {
+  margin-top: 12px;
+}
+
+.movement-optional summary {
+  align-content: center;
+  min-height: 44px;
+  color: #126f63;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.movement-optional summary:focus-visible {
+  outline: 2px solid #126f63;
+  outline-offset: 2px;
+}
+
+.movement-flag {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.movement-flag legend {
+  margin-bottom: 6px;
+  color: #5f6b65;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.movement-flag label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 76px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.movement-dialog .movement-flag input {
+  min-height: 0;
+  margin: 0;
+  accent-color: #126f63;
+}
+
+.movement-flag label:has(:checked) {
+  border-color: #b9d9d1;
+  background: #eaf5f2;
+  color: #126f63;
+}
+
+.movement-warning {
+  color: #985032;
+}
+
+.movement-history {
+  padding-left: 18px;
+}
+
+.movement-history li {
+  padding: 8px 0;
+}
+
+.movement-history p {
+  margin: 4px 0;
+  color: #5f6b65;
+  font-size: 13px;
+}
+
+@media (max-width: 620px) {
+  .movement-period {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .movement-actions {
+    justify-content: flex-start;
+  }
+
+  .movement-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .movement-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 460px) {
+  .movement-editor .movement-dialog-body {
+    padding: 14px;
+  }
+
+  .movement-editor .movement-form-grid,
+  .movement-payment {
+    grid-template-columns: 1fr;
+  }
+
+  .movement-editor .movement-form-grid {
+    gap: 0;
+  }
+}
