@@ -7,17 +7,18 @@ import {
 import AuthScreen from './AuthScreen'
 import BankingPage from './BankingPage'
 import Dashboard from './Dashboard'
+import HelpPage from './HelpPage'
 import { localDate } from './dates'
 import DomainPage, { domainTitles } from './DomainPage'
 import LegalPage, { legalDocumentFromHash } from './LegalPage'
 import MovementsPage from './MovementsPage'
 import ProfilePage from './ProfilePage'
-import type { LoginResponse } from './services/auth'
+import { clearStoredSession, persistSession, restoreSession, type LoginResponse } from './services/auth'
 import type { DomainResource, EntryType } from './services/domain'
 
 const navItems = [
   { name: 'Visão geral', icon: Gauge }, { name: 'Lançamentos', icon: LayoutGrid },
-  { name: 'Contas', icon: Wallet }, { name: 'Cartões', icon: CreditCard },
+  { name: 'Contas', icon: Wallet }, { name: 'Cartões', icon: CreditCard }, { name: 'Ajuda', icon: CircleHelp },
 ] as const
 
 const domainNav = [
@@ -28,7 +29,7 @@ const domainNav = [
 type Page = (typeof navItems)[number]['name'] | DomainResource | 'Meu perfil'
 
 function AppShell() {
-  const [session, setSession] = useState<LoginResponse | null>(null)
+  const [session, setSession] = useState<LoginResponse | null>(() => restoreSession())
   const [activeNav, setActiveNav] = useState<Page>('Visão geral')
   const [sessionExpired, setSessionExpired] = useState(false)
   const [showBalance, setShowBalance] = useState(true)
@@ -39,7 +40,14 @@ function AppShell() {
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const menuClose = useRef<HTMLButtonElement>(null)
 
+  const onAuthenticated = useCallback((nextSession: LoginResponse) => {
+    persistSession(nextSession)
+    setSession(nextSession)
+    setSessionExpired(false)
+  }, [])
+
   const signOut = useCallback((expired: boolean) => {
+    clearStoredSession()
     setSessionExpired(expired)
     setSession(null)
     setActiveNav('Visão geral')
@@ -68,7 +76,7 @@ function AppShell() {
   }, [menuOpen])
 
   if (!session) {
-    return <AuthScreen onAuthenticated={setSession} initialMessage={sessionExpired ? 'Sua sessão expirou. Entre novamente.' : ''} />
+    return <AuthScreen onAuthenticated={onAuthenticated} initialMessage={sessionExpired ? 'Sua sessão expirou. Entre novamente.' : ''} />
   }
 
   function navigate(page: Page, createMovement: EntryType | null = null) {
@@ -122,13 +130,15 @@ function AppShell() {
       {menuOpen && <div className="mobile-scrim" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
 
       <main id="inicio" className="main-content" inert={menuOpen}>
-        <header className="topbar"><button ref={menuTrigger} className="icon-button menu-trigger" type="button" aria-label="Abrir menu" aria-controls="app-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={21} /></button><div className="breadcrumb">Meu espaço <ChevronRight size={15} /> <strong>{activeTitle}</strong></div><div className="topbar-actions"><button className="icon-button search-button" aria-label="Buscar" onClick={() => setNotice('Busca estará disponível em breve.')}><Search size={19} /></button><button className="icon-button notification-button" aria-label="Notificações" onClick={() => setNotice('Você está em dia. Nenhuma notificação nova.')}><Bell size={19} /><i /></button><div className="topbar-divider" /><button className="help-link" onClick={() => setNotice('Central de ajuda em breve.')}><CircleHelp size={17} /><span>Ajuda</span></button></div></header>
+        <header className="topbar"><button ref={menuTrigger} className="icon-button menu-trigger" type="button" aria-label="Abrir menu" aria-controls="app-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={21} /></button><div className="breadcrumb">Meu espaço <ChevronRight size={15} /> <strong>{activeTitle}</strong></div><div className="topbar-actions"><button className="icon-button search-button" aria-label="Buscar" onClick={() => setNotice('Busca estará disponível em breve.')}><Search size={19} /></button><button className="icon-button notification-button" aria-label="Notificações" onClick={() => setNotice('Você está em dia. Nenhuma notificação nova.')}><Bell size={19} /><i /></button><div className="topbar-divider" /><button className="help-link" onClick={() => navigate('Ajuda')}><CircleHelp size={17} /><span>Ajuda</span></button></div></header>
         {domainResource ? (
           <DomainPage key={domainResource} resource={domainResource} token={session.accessToken} onSessionExpired={onSessionExpired} />
         ) : activeNav === 'Lançamentos' ? (
           <MovementsPage token={session.accessToken} onSessionExpired={onSessionExpired} startCreating={startCreating} initialPeriod={dashboardPeriod} />
         ) : bankingResource ? (
           <BankingPage key={bankingResource} resource={bankingResource} token={session.accessToken} onSessionExpired={onSessionExpired} />
+        ) : activeNav === 'Ajuda' ? (
+          <HelpPage />
         ) : activeNav === 'Meu perfil' ? (
           <ProfilePage session={session} onSignOut={() => signOut(false)} onSessionExpired={onSessionExpired} />
         ) : (

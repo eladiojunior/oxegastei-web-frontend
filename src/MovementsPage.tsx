@@ -9,11 +9,10 @@ import { ApiError } from './services/api'
 import { domainApi, type DomainItem, type EntryType } from './services/domain'
 import { movementsApi, type Frequency, type Movement, type Reversal } from './services/movements'
 
-const dateTimeFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-
 type Choice = { id: string; name: string }
 type References = { natures: DomainItem[]; forms: DomainItem[] }
 type LoadState<T> = { data?: T; error?: string }
+type InstallmentAmountMode = 'total' | 'per-installment'
 type Action =
   | { kind: 'save'; frequency: Frequency; entry?: Movement; template?: Movement }
   | { kind: 'remove' | 'settle' | 'reverse' | 'history'; frequency: Frequency; entry: Movement }
@@ -216,14 +215,24 @@ function YesNoField({ label, name, checked, onChange }: {
   )
 }
 
-function InstallmentPreview({ amount, count }: { amount: number; count: number }) {
+function InstallmentPreview({ amount, count, mode }: { amount: number; count: number; mode: InstallmentAmountMode }) {
   const cents = Math.round(amount * 100)
-  if (!Number.isInteger(count) || count < 2 || !Number.isFinite(cents) || cents < count) return null
+  if (!Number.isInteger(count) || count < 2 || !Number.isFinite(cents) || cents < 1) return null
+  if (mode === 'per-installment') {
+    const totalCents = cents * count
+    if (!Number.isSafeInteger(totalCents)) return null
+    return (
+      <p className="movement-form-hint">
+        Total da compra: <strong>{currency.format(totalCents / 100)}</strong> · {count} parcelas de {currency.format(cents / 100)}
+      </p>
+    )
+  }
+  if (cents < count) return null
   const installment = Math.floor(cents / count)
   const remainder = cents % count
   return (
     <p className="movement-form-hint">
-      {remainder
+      Parcelas: {remainder
         ? <>{count - 1} × {currency.format(installment / 100)} e última de {currency.format((installment + remainder) / 100)}</>
         : <>{count} × {currency.format(installment / 100)}</>}
     </p>
@@ -238,6 +247,7 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [isInstallment, setInstallment] = useState(false)
+  const [installmentAmountMode, setInstallmentAmountMode] = useState<InstallmentAmountMode>('total')
   const [settleNow, setSettleNow] = useState(false)
   const [links, setLinks] = useState<LoadState<Choice[]>>({})
   const [history, setHistory] = useState<LoadState<Reversal[]>>({})
@@ -260,6 +270,11 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
   const missingForm = needsReferences && needsForm && formOptions.length === 0 && (action.kind === 'settle' || !entry?.formId)
   const initialNature = entry?.natureId ?? natureOptions.find(nature => nature.id === source?.natureId)?.id
   const initialForm = action.kind === 'save' && entry ? entry.formId : formOptions.find(form => form.id === source?.formId)?.id
+  const amountLabel = isInstallment
+    ? expense
+      ? installmentAmountMode === 'per-installment' ? 'Valor de cada parcela (R$)' : 'Valor total da compra (R$)'
+      : 'Valor total da receita (R$)'
+    : 'Valor (R$)'
   let submitLabel = action.kind === 'save' ? 'Salvar' : 'Confirmar'
   if (settleNow) {
     submitLabel = isInstallment ? 'Salvar e liquidar 1ª parcela' : expense ? 'Salvar como paga' : 'Salvar como recebida'
@@ -303,7 +318,7 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
     const data = new FormData(event.currentTarget)
     const formId = String(data.get('form') ?? '')
     const linkId = data.has('link') ? String(data.get('link')) || null : entry?.linkId ?? null
-    const amount = amountFrom(data.get('amount'))
+    const submittedAmount = amountFrom(data.get('amount'))
     setError('')
     setPending(true)
     try {
@@ -313,10 +328,17 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
         if (monthly && !date) throw new Error('Informe uma data válida no formato dd/mm/aaaa.')
         const day = monthly ? undefined : Number(data.get('day'))
         const installments = isInstallment ? Number(data.get('installments')) : 1
+        const amountMode = expense && isInstallment ? installmentAmountMode : 'total'
         if (!description) throw new Error('Informe a descrição.')
-        if (!(amount > 0)) throw new Error('Informe um valor maior que zero com até duas casas decimais.')
+        if (!(submittedAmount > 0)) throw new Error('Informe um valor maior que zero com até duas casas decimais.')
         if (isInstallment && (!Number.isInteger(installments) || installments < 2)) throw new Error('Informe pelo menos duas parcelas.')
-        if (installments > Math.round(amount * 100)) throw new Error('Cada parcela precisa ter pelo menos um centavo.')
+        const submittedCents = Math.round(submittedAmount * 100)
+        const amountCents = amountMode === 'per-installment' ? submittedCents * installments : submittedCents
+        if (!Number.isSafeInteger(amountCents)) throw new Error('O valor total da compra está acima do limite permitido.')
+        if (isInstallment && amountMode === 'total' && installments > amountCents) {
+          throw new Error('Cada parcela precisa ter pelo menos um centavo.')
+        }
+        const amount = amountCents / 100
         if (settleNow && !formOptions.some(form => form.id === formId)) throw new Error('Selecione uma forma de lançamento ativa para liquidar.')
         const values = {
           description, value: amount, date, day, formId: formId || undefined,
@@ -365,6 +387,7 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
         }
         onSaved(entry ? 'Alterações salvas.' : 'Lançamento cadastrado.', date)
       } else if (action.kind === 'settle') {
+        const amount = submittedAmount
         const discount = expense ? amountFrom(data.get('discount')) : 0
         const interest = expense ? amountFrom(data.get('interest')) : 0
         if (expense && (!Number.isFinite(discount) || !Number.isFinite(interest))) {
@@ -406,8 +429,8 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                   {[...history.data].reverse().map((record, index) => (
                     <li key={`${record.dataHoraEstorno}-${index}`}>
                       <strong>{currency.format(record.valorTotalLiquidacao)}</strong>
-                      <p>Estorno em {dateTimeFormat.format(new Date(record.dataHoraEstorno))}</p>
-                      {record.dataHoraLiquidacao && <p>Liquidação em {dateTimeFormat.format(new Date(record.dataHoraLiquidacao))}</p>}
+                      <p>Estorno em <time dateTime={record.dataHoraEstorno}>{record.dataHoraEstorno}</time></p>
+                      {record.dataHoraLiquidacao && <p>Liquidação em <time dateTime={record.dataHoraLiquidacao}>{record.dataHoraLiquidacao}</time></p>}
                       {expense && <p>Desconto {currency.format(record.valorDescontoLiquidacao ?? 0)} · Multa/juros {currency.format(record.valorMultaJurosLiquidacao ?? 0)}</p>}
                     </li>
                   ))}
@@ -432,7 +455,7 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                   <>
                     <label className="form-field">Descrição<input name="description" required defaultValue={source?.description} /></label>
                     <div className="movement-form-grid">
-                      <AmountField label={isInstallment ? 'Valor total (R$)' : 'Valor (R$)'} name="amount" value={source?.value}
+                      <AmountField label={amountLabel} name="amount" value={source?.value}
                           onChange={setPreviewAmount} />
                       {monthly ? <DateField label={expense ? 'Vencimento' : 'Data de recebimento'} date={entry?.date ?? initialDate} />
                         : <label className="form-field">{expense ? 'Dia de vencimento' : 'Dia de recebimento'}
@@ -454,9 +477,18 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                     {!entry && <YesNoField label="Parcelado?" name="isInstallment" checked={isInstallment} onChange={setInstallment} />}
                     {isInstallment && (
                       <div className="movement-installments">
+                        {expense && <fieldset className="movement-installment-mode">
+                          <legend>Como informar o valor?</legend>
+                          <div className="movement-installment-options">
+                            <label><input type="radio" name="installmentAmountMode" value="total" checked={installmentAmountMode === 'total'}
+                              onChange={() => setInstallmentAmountMode('total')} /> Total da compra</label>
+                            <label><input type="radio" name="installmentAmountMode" value="per-installment" checked={installmentAmountMode === 'per-installment'}
+                              onChange={() => setInstallmentAmountMode('per-installment')} /> Valor da parcela</label>
+                          </div>
+                        </fieldset>}
                         <label className="form-field">Quantidade de parcelas<input type="number" name="installments" min="2" max="2147483647"
                           value={installmentCount} onChange={event => setInstallmentCount(event.target.value)} required /></label>
-                        <InstallmentPreview amount={previewAmount} count={Number(installmentCount)} />
+                        <InstallmentPreview amount={previewAmount} count={Number(installmentCount)} mode={expense ? installmentAmountMode : 'total'} />
                         {settleNow && <p className="movement-form-hint">A primeira parcela será liquidada agora. As demais ficam pendentes.</p>}
                       </div>
                     )}

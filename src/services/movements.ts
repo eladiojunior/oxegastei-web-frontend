@@ -15,19 +15,22 @@ export type Movement = {
   day?: number
   note?: string
   linkId?: string | null
+  fixedId?: string | null
   settled?: boolean
   settledDate?: string
   settledValue?: number
   recordedAt?: string
+  projected?: boolean
 }
 
-type MovementValues = Omit<Movement, 'id' | 'settled' | 'settledDate' | 'settledValue' | 'recordedAt'> & {
+type MovementValues = Omit<Movement, 'id' | 'fixedId' | 'settled' | 'settledDate' | 'settledValue' | 'recordedAt' | 'projected'> & {
   installments?: number
   fixedId?: string
 }
 
 type MonthlyExpense = {
   idDespesaMensal: string
+  idDespesaFixa?: string
   descricaoDespesa: string
   valorDespesa: number
   idNaturezaContaDespesa: string
@@ -43,6 +46,7 @@ type MonthlyExpense = {
 
 type MonthlyIncome = {
   idReceitaMensal: string
+  idReceitaFixa?: string
   textoDescricaoReceita: string
   valorReceita: number
   idNaturezaContaReceita: string
@@ -154,7 +158,7 @@ export const movementsApi = {
     if (type === 1) {
       return (await request<MonthlyExpense[]>(path, options)).map(row => ({
         id: row.idDespesaMensal, description: row.descricaoDespesa, value: row.valorDespesa,
-        natureId: row.idNaturezaContaDespesa, formId: row.idFormaLancamento, linkId: row.codigoVinculoFormaLiquidacao,
+        natureId: row.idNaturezaContaDespesa, formId: row.idFormaLancamento, linkId: row.codigoVinculoFormaLiquidacao, fixedId: row.idDespesaFixa,
         date: sortableDate(row.dataVencimentoDespesa)?.slice(0, 10), note: row.textoObservacaoDespesa, settled: row.hasDespesaLiquidada,
         settledValue: row.valorTotalLiquidacaoDespesa, settledDate: row.dataHoraLiquidacaoDespesa,
         recordedAt: sortableDate(row.dataHoraRegistroDespesa),
@@ -162,7 +166,7 @@ export const movementsApi = {
     }
     return (await request<MonthlyIncome[]>(path, options)).map(row => ({
       id: row.idReceitaMensal, description: row.textoDescricaoReceita, value: row.valorReceita,
-      natureId: row.idNaturezaContaReceita, formId: row.idFormaLancamento, date: sortableDate(row.dataRecebimentoReceita)?.slice(0, 10),
+      natureId: row.idNaturezaContaReceita, formId: row.idFormaLancamento, fixedId: row.idReceitaFixa, date: sortableDate(row.dataRecebimentoReceita)?.slice(0, 10),
       settled: row.isReceitaLiquidada, settledValue: row.valorTotalLiquidacaoReceita, settledDate: row.dataHoraLiquidacaoReceita,
       recordedAt: sortableDate(row.dataHoraRegistroReceita),
     }))

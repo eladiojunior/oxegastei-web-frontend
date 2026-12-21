@@ -6,17 +6,10 @@ import type { LoginResponse } from './services/auth'
 import { accessLimit, profileApi, readSessionClaims, type AccessEvent } from './services/profile'
 import './profile.css'
 
-const accessDateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'medium' })
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/u
 
 type AccessState = { events?: AccessEvent[]; error?: string }
 type Modal = 'accesses' | 'password'
-
-function displayDate(value?: string | null) {
-  if (!value) return undefined
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? undefined : accessDateFormat.format(date)
-}
 
 function channelLabel(value: string | null) {
   if (value === 'WEB') return 'Web'
@@ -41,7 +34,7 @@ export default function ProfilePage({ session, onSignOut, onSessionExpired }: {
   const [feedback, setFeedback] = useState('')
   const token = session.accessToken
   const claims = readSessionClaims(token)
-  const lastAccess = displayDate(accesses.events?.[0]?.dataHoraAcesso) ?? displayDate(claims.dataUltimoAcesso)
+  const lastAccess = accesses.events?.[0]?.dataHoraAcesso || claims.dataUltimoAcesso
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,7 +61,8 @@ export default function ProfilePage({ session, onSignOut, onSessionExpired }: {
         <dl className="profile-details">
           <div><dt>Nome</dt><dd>{session.nomeUsuario}</dd></div>
           <div><dt>E-mail</dt><dd>{session.emailUsuario}</dd></div>
-          <div><dt>Último acesso</dt><dd>{lastAccess ?? 'Não disponível'}</dd></div>
+          <div><dt>Último acesso</dt><dd>{lastAccess ? <time dateTime={lastAccess}>{lastAccess}</time> : 'Não disponível'}</dd></div>
+          <div><dt>Versão do aplicativo</dt><dd>{__APP_VERSION__}</dd></div>
         </dl>
         <button className="cancel-button" type="button" onClick={onSignOut}><LogOut size={16} aria-hidden="true" /> Sair da conta</button>
       </section>
@@ -183,7 +177,9 @@ function ProfileDialog({ kind, token, userId, accesses, onClose, onRetry, onSess
               <ol className="profile-access-list">
                 {accesses.events.map((entry, index) => (
                   <li key={`${entry.dataHoraAcesso}-${index}`}>
-                    <strong>{displayDate(entry.dataHoraAcesso) ?? 'Data indisponível'}</strong>
+                    <strong>{entry.dataHoraAcesso
+                      ? <time dateTime={entry.dataHoraAcesso}>{entry.dataHoraAcesso}</time>
+                      : 'Data indisponível'}</strong>
                     <dl>
                       <div><dt>IP</dt><dd>{entry.ipOrigem || 'Não informado'}</dd></div>
                       <div><dt>Canal</dt><dd>{channelLabel(entry.canal)}</dd></div>

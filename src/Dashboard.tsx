@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff, Plus } from 'lucide-react'
-import { formatDate, monthDate, shiftMonth } from './dates'
+import { formatDate, localDate, monthDate, shiftMonth } from './dates'
 import MonthPicker from './MonthPicker'
 import { currency } from './money'
 import { ApiError } from './services/api'
@@ -9,6 +9,7 @@ import { movementsApi, type Movement } from './services/movements'
 import './dashboard.css'
 
 type MonthlyEntries = { income: Movement[]; expenses: Movement[] }
+type FixedEntries = { income: Movement[]; expenses: Movement[] }
 type MonthlyTotals = { period: string; income: number; expenses: number }
 type LoadState<T> = { data?: T; error?: string }
 
@@ -34,25 +35,57 @@ async function loadMonth(period: string, token: string, signal: AbortSignal): Pr
   return { income, expenses }
 }
 
+async function loadFixedEntries(period: string, token: string, signal: AbortSignal): Promise<FixedEntries> {
+  const [income, expenses] = await Promise.all([
+    movementsApi.list(2, 'fixas', period, token, signal),
+    movementsApi.list(1, 'fixas', period, token, signal),
+  ])
+  return { income, expenses }
+}
+
+function addFixedProjections(entries: Movement[], fixedEntries: Movement[], period: string) {
+  const alreadyCreated = new Set(entries.map(entry => entry.fixedId).filter((id): id is string => !!id))
+  const projections = fixedEntries.filter(entry => !alreadyCreated.has(entry.id)).map(entry => ({
+    ...entry,
+    id: `programada:${entry.id}`,
+    date: localDate(monthDate(period, 0, entry.day ?? 1)),
+    settled: false,
+    projected: true,
+  }))
+  return [...entries, ...projections]
+}
+
+function addFixedSchedules(entries: MonthlyEntries, fixedEntries: FixedEntries, period: string): MonthlyEntries {
+  return {
+    income: addFixedProjections(entries.income, fixedEntries.income, period),
+    expenses: addFixedProjections(entries.expenses, fixedEntries.expenses, period),
+  }
+}
+
 function total(entries: Movement[], value = (entry: Movement) => entry.value) {
   return entries.reduce((cents, entry) => cents + Math.round(value(entry) * 100), 0) / 100
 }
 
 function summarize(entries: Movement[]) {
+  const recorded = entries.filter(entry => !entry.projected)
   return {
     scheduled: total(entries),
-    settled: total(entries.filter(entry => entry.settled), entry => entry.settledValue ?? entry.value),
-    pending: total(entries.filter(entry => !entry.settled)),
+    settled: total(recorded.filter(entry => entry.settled), entry => entry.settledValue ?? entry.value),
+    pending: total(recorded.filter(entry => !entry.settled)),
+    projected: total(entries.filter(entry => entry.projected)),
   }
 }
 
 export default function Dashboard({ name, period, onPeriodChange, ...props }: DashboardProps) {
+  const futurePeriod = period > localDate(new Date()).slice(0, 7)
   return (
     <div className="page-wrap dashboard-page">
       <header className="welcome-row dashboard-header">
         <div>
           <h1>Olá, {name.trim().split(/\s+/)[0]}</h1>
-          <p className="subtitle">Acompanhe as receitas e despesas lançadas para o mês.</p>
+          <p className="subtitle">{futurePeriod
+            ? 'Veja os lançamentos e recorrências programadas para o mês selecionado.'
+            : 'Compare o mês selecionado com dois meses anteriores e três seguintes.'}</p>
         </div>
         <MonthPicker period={period} onChange={onPeriodChange} label="Mês da visão geral" />
       </header>
@@ -63,6 +96,9 @@ export default function Dashboard({ name, period, onPeriodChange, ...props }: Da
 }
 
 function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMovements, onSessionExpired }: Omit<DashboardProps, 'name' | 'onPeriodChange'>) {
+  const currentPeriod = localDate(new Date()).slice(0, 7)
+  const futurePeriod = period > currentPeriod
+  const timelineIncludesFuture = shiftMonth(period, 3) > currentPeriod
   const [month, setMonth] = useState<LoadState<MonthlyEntries>>({})
   const [history, setHistory] = useState<LoadState<MonthlyTotals[]>>({})
   const [revision, setRevision] = useState(0)
@@ -78,9 +114,20 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
     }
 
     async function load() {
+      let fixedEntries: FixedEntries | undefined
+      const timeline = Array.from({ length: 6 }, (_, index) => shiftMonth(period, index - 2))
+      const otherMonths = timeline.filter(timelinePeriod => timelinePeriod !== period)
+      const needsFixedEntries = timeline.some(timelinePeriod => timelinePeriod > currentPeriod)
       try {
-        const entries = await loadMonth(period, token, signal)
+        const [monthlyEntries, schedules] = await Promise.all([
+          loadMonth(period, token, signal),
+          needsFixedEntries ? loadFixedEntries(period, token, signal) : Promise.resolve(undefined),
+        ])
         if (signal.aborted) return
+        fixedEntries = schedules
+        const entries = schedules && period > currentPeriod
+          ? addFixedSchedules(monthlyEntries, schedules, period)
+          : monthlyEntries
         setMonth({ data: entries })
       } catch (error) {
         showError(error, message => setMonth({ error: message }), 'Não foi possível carregar os lançamentos do mês.')
@@ -88,10 +135,12 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
       }
 
       try {
-        const months = Array.from({ length: 5 }, (_, index) => shiftMonth(period, index - 5))
-        const data = await Promise.all(months.map(async pastPeriod => {
-          const entries = await loadMonth(pastPeriod, token, signal)
-          return { period: pastPeriod, income: total(entries.income), expenses: total(entries.expenses) }
+        const data = await Promise.all(otherMonths.map(async timelinePeriod => {
+          const monthlyEntries = await loadMonth(timelinePeriod, token, signal)
+          const entries = fixedEntries && timelinePeriod > currentPeriod
+            ? addFixedSchedules(monthlyEntries, fixedEntries, timelinePeriod)
+            : monthlyEntries
+          return { period: timelinePeriod, income: total(entries.income), expenses: total(entries.expenses) }
         }))
         if (!signal.aborted) setHistory({ data })
       } catch (error) {
@@ -101,7 +150,7 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
 
     void load()
     return () => controller.abort()
-  }, [period, token, onSessionExpired, revision])
+  }, [period, token, onSessionExpired, revision, currentPeriod])
 
   function reload() {
     setMonth({})
@@ -114,8 +163,11 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
   const recent = month.data && [
     ...month.data.income.map(entry => ({ ...entry, type: 2 as const })),
     ...month.data.expenses.map(entry => ({ ...entry, type: 1 as const })),
-  ].sort((a, b) => (b.recordedAt ?? b.date ?? '').localeCompare(a.recordedAt ?? a.date ?? '')
-    || b.id.localeCompare(a.id)).slice(0, 4)
+  ].sort((a, b) => {
+    if (a.projected !== b.projected) return a.projected ? -1 : 1
+    if (a.projected) return (a.date ?? '').localeCompare(b.date ?? '') || a.id.localeCompare(b.id)
+    return (b.recordedAt ?? b.date ?? '').localeCompare(a.recordedAt ?? a.date ?? '') || b.id.localeCompare(a.id)
+  }).slice(0, 4)
 
   return (
     <>
@@ -130,36 +182,49 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
                 </button>
               </div>
               <div className="balance-value">{showBalance ? currency.format((Math.round(income.scheduled * 100) - Math.round(expenses.scheduled * 100)) / 100) : '••••••••'}</div>
-              <div className="balance-foot">Receitas menos despesas lançadas</div>
+              <div className="balance-foot">{futurePeriod ? 'Inclui lançamentos e valores recorrentes programados' : 'Receitas menos despesas lançadas'}</div>
               <div className="balance-decoration" /><div className="balance-decoration decoration-two" />
             </article>
             <article className="summary-card">
               <div className="summary-icon income-icon"><ArrowDownLeft size={19} aria-hidden="true" /></div>
               <h2 className="summary-label">Receitas do mês</h2>
               <strong>{currency.format(income.scheduled)}</strong>
-              <p className="dashboard-summary-detail">{currency.format(income.settled)} recebido</p>
+              <p className="dashboard-summary-detail">{currency.format(income.settled)} recebido
+                {income.projected > 0 && ` · ${currency.format(income.projected)} programado`}</p>
             </article>
             <article className="summary-card">
               <div className="summary-icon expense-icon"><ArrowUpRight size={19} aria-hidden="true" /></div>
               <h2 className="summary-label">Despesas do mês</h2>
               <strong>{currency.format(expenses.scheduled)}</strong>
-              <p className="dashboard-summary-detail">{currency.format(expenses.settled)} pago</p>
+              <p className="dashboard-summary-detail">{currency.format(expenses.settled)} pago
+                {expenses.projected > 0 && ` · ${currency.format(expenses.projected)} programado`}</p>
             </article>
           </section>
           <div className="content-grid">
             <section className="panel cashflow-panel" aria-labelledby="dashboard-history-title">
-              <div className="panel-header"><div><h2 id="dashboard-history-title">Receitas e despesas</h2><p>Totais lançados nos seis meses até o mês selecionado.</p></div></div>
+              <div className="panel-header"><div><h2 id="dashboard-history-title">Receitas e despesas</h2><p>{timelineIncludesFuture
+                ? 'Dois meses anteriores, mês selecionado e três seguintes; os meses futuros incluem recorrências programadas.'
+                : 'Totais lançados nos seis meses exibidos.'}</p></div></div>
               {history.error ? (
                 <div className="dashboard-state"><p role="alert">{history.error}</p><button type="button" className="cancel-button" onClick={reload}>Tentar novamente</button></div>
               ) : history.data ? (
-                <HistoryChart rows={[...history.data, { period, income: income.scheduled, expenses: expenses.scheduled }]} />
+                <HistoryChart
+                  rows={[...history.data, { period, income: income.scheduled, expenses: expenses.scheduled }].sort((a, b) => a.period.localeCompare(b.period))}
+                  initialPeriod={period}
+                />
               ) : <p className="dashboard-state" role="status">Carregando histórico…</p>}
             </section>
             <section className="panel dashboard-pending" aria-labelledby="dashboard-pending-title">
-              <div className="panel-header"><div><h2 id="dashboard-pending-title">Pendências do mês</h2><p>Lançamentos que ainda aguardam liquidação.</p></div></div>
+              <div className="panel-header"><div><h2 id="dashboard-pending-title">{futurePeriod ? 'Pendências e programação' : 'Pendências do mês'}</h2><p>{futurePeriod
+                ? 'Pendências já lançadas e valores recorrentes previstos.'
+                : 'Lançamentos que ainda aguardam liquidação.'}</p></div></div>
               <dl>
                 <div><dt>A receber</dt><dd>{currency.format(income.pending)}</dd></div>
                 <div><dt>A pagar</dt><dd>{currency.format(expenses.pending)}</dd></div>
+                {futurePeriod && <>
+                  <div><dt>Receitas programadas</dt><dd>{currency.format(income.projected)}</dd></div>
+                  <div><dt>Despesas programadas</dt><dd>{currency.format(expenses.projected)}</dd></div>
+                </>}
               </dl>
             </section>
           </div>
@@ -173,12 +238,14 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
       )}
 
       <section className="panel transactions-panel movement-shortcuts" aria-labelledby="dashboard-recent-title">
-        <div className="panel-header transaction-header"><div><h2 id="dashboard-recent-title">Últimos lançamentos do mês</h2></div></div>
+        <div className="panel-header transaction-header"><div><h2 id="dashboard-recent-title">{futurePeriod ? 'Lançamentos e programações do mês' : 'Últimos lançamentos do mês'}</h2></div></div>
         <div className="movement-shortcut-actions">
           <button className="primary-button" type="button" onClick={() => onOpenMovements(1)}><Plus size={17} aria-hidden="true" /> Nova despesa</button>
           <button className="primary-button" type="button" onClick={() => onOpenMovements(2)}><Plus size={17} aria-hidden="true" /> Nova receita</button>
         </div>
-        {recent?.length === 0 && <p className="dashboard-state">Nenhum lançamento para este mês.</p>}
+        {recent?.length === 0 && <p className="dashboard-state">{futurePeriod
+          ? 'Nenhum lançamento ou valor fixo programado para este mês.'
+          : 'Nenhum lançamento para este mês.'}</p>}
         {!!recent?.length && (
           <ul className="dashboard-recent">
             {recent.map(entry => (
@@ -188,7 +255,7 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
                 </span>
                 <div>
                   <strong>{entry.description}</strong>
-                  <span>{entry.type === 2 ? 'Receita' : 'Despesa'} · {entry.settled ? (entry.type === 2 ? 'Recebida' : 'Paga') : 'Pendente'}
+                  <span>{entry.type === 2 ? 'Receita' : 'Despesa'} · {entry.projected ? 'Programada' : entry.settled ? (entry.type === 2 ? 'Recebida' : 'Paga') : 'Pendente'}
                     {entry.date && ` · ${formatDate(entry.date)}`}
                   </span>
                 </div>
@@ -205,14 +272,14 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
   )
 }
 
-function HistoryChart({ rows }: { rows: MonthlyTotals[] }) {
-  const [selectedPeriod, setSelectedPeriod] = useState(rows.at(-1)?.period)
+function HistoryChart({ rows, initialPeriod }: { rows: MonthlyTotals[]; initialPeriod: string }) {
+  const [selectedPeriod, setSelectedPeriod] = useState(initialPeriod)
   const selected = rows.find(row => row.period === selectedPeriod)
   const peak = Math.max(0, ...rows.flatMap(row => [row.income, row.expenses]))
-  if (!peak) return <p className="dashboard-state">Nenhum lançamento no período.</p>
 
   return (
     <>
+      {!peak && <p className="dashboard-state">Nenhum lançamento no período.</p>}
       <div className="chart-legend" aria-hidden="true"><span><i /> Receitas</span><span><i className="legend-expense" /> Despesas</span></div>
       <ul className="dashboard-chart" aria-label="Totais por mês">
         {rows.map(row => {
@@ -222,8 +289,8 @@ function HistoryChart({ rows }: { rows: MonthlyTotals[] }) {
             <li key={row.period}>
               <button type="button" title={label} aria-label={label} aria-pressed={row.period === selectedPeriod} onClick={() => setSelectedPeriod(row.period)}>
                 <span className="dashboard-bars" aria-hidden="true">
-                  <span className="dashboard-income-bar" style={{ height: `${row.income / peak * 100}%` }} />
-                  <span className="dashboard-expense-bar" style={{ height: `${row.expenses / peak * 100}%` }} />
+                  <span className="dashboard-income-bar" style={{ height: `${peak ? row.income / peak * 100 : 0}%` }} />
+                  <span className="dashboard-expense-bar" style={{ height: `${peak ? row.expenses / peak * 100 : 0}%` }} />
                 </span>
                 <span aria-hidden="true">{shortMonth.format(date).replace('.', '')}</span>
               </button>
