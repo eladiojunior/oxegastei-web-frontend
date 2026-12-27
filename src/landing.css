@@ -1,0 +1,123 @@
+.welcome-site {
+  --pine: #10493e;
+  --sea: #087766;
+  color: var(--pine);
+  background: #fffbf1;
+  min-height: 100vh;
+  padding: 0 clamp(16px, 5vw, 80px);
+}
+.welcome-site > :is(header, main, footer) { max-width: 1140px; margin: auto; }
+.welcome-site > header, .welcome-site > header nav, .welcome-logo,
+.welcome-site > header nav a, .welcome-hero > div > div, .welcome-cta, .welcome-site footer {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.welcome-site > header { padding: 23px 0; justify-content: space-between; gap: 8px; }
+.welcome-logo { font: 800 clamp(18px, 2vw, 23px) Manrope, sans-serif; letter-spacing: -.04em; gap: 9px; }
+.welcome-logo img { border-radius: 11px; }
+.welcome-site > header nav a { font-size: 15px; min-height: 44px; font-weight: 600; }
+.welcome-site > header nav a:last-child {
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid #90b3a6;
+}
+.welcome-site :is(a,button,input):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.welcome-site a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.welcome-hero, #calculadoras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 68px);
+  padding: clamp(24px, 4vw, 64px) 0;
+}
+.welcome-art { width: 100%; display: block; }
+.welcome-hero h1 {
+  font: 800 clamp(42px, 5.25vw, 74px)/1.06 Manrope, sans-serif;
+  letter-spacing: -.045em;
+  margin: 0;
+  text-wrap: balance;
+}
+.welcome-hero em { display: block; color: var(--sea); font-style: normal; }
+.welcome-hero p, #recursos p, #calculadoras p {
+  color: #425e55;
+  line-height: 1.6;
+  margin: 20px 0 26px;
+  max-width: 46ch;
+  font-size: clamp(16px, 1.45vw, 19px);
+}
+.welcome-hero > div > div { flex-wrap: wrap; gap: 12px 22px; font-weight: 700; font-size: 15px; }
+.welcome-hero a:last-child { text-decoration: underline; text-underline-offset: 4px; padding-block: 10px; }
+.welcome-cta { background: var(--sea); color: white; padding: 16px 20px; border-radius: 12px; gap: 15px; }
+.welcome-cta:hover { background: var(--pine); }
+#recursos {
+  border-block: 1px solid #d8dfd0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 4vw, 64px);
+  padding: 36px 0;
+}
+#recursos svg { color: var(--sea); width: 30px; height: 30px; }
+#recursos h2 { font: 800 20px Manrope, sans-serif; margin: 12px 0 0; }
+#recursos p { font-size: 16px; margin: 7px 0 0; }
+#calculadoras { padding-block: clamp(40px, 7vw, 92px); grid-template-columns: 4fr 5fr; }
+#calculadoras h2 { font: 800 clamp(30px, 3.5vw, 44px)/1.15 Manrope, sans-serif; margin: 0; letter-spacing: -.035em; }
+#calculadoras p { font-size: 16px; margin: 14px 0 18px; }
+#calculadoras button {
+  border: none;
+  border-bottom: 1px solid #d8dfd0;
+  padding: 12px;
+  width: 100%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: 16px;
+}
+#calculadoras button[aria-pressed=true] { background: #fbe5ae; border-color: #fbe5ae; border-radius: 8px; }
+.public-calc {
+  background: var(--pine);
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 36px);
+  color: #fff;
+  display: grid;
+  gap: 18px;
+}
+.public-calc label { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 15px; }
+.public-calc input {
+  min-width: 0;
+  width: 46%;
+  min-height: 46px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  border: 0;
+  border-radius: 8px;
+  text-align: right;
+  background: #fff;
+  color: var(--pine);
+}
+.public-calc div { border-top: 1px solid #4c796e; padding-top: 18px; }
+.public-calc strong { display: block; color: #ffdc80; font-size: 23px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.public-calc span { font-size: 14px; line-height: 1.5; }
+.welcome-site footer { font-size: 14px; flex-wrap: wrap; padding: 32px 0; gap: 14px 24px; }
+.welcome-site footer span { margin-right: auto; font-weight: 800; }
+@media (max-width: 780px) {
+  .welcome-site > header nav a:not(:last-child) { display: none; }
+  .welcome-site > header { padding: 15px 0; }
+  .welcome-site > header nav a:last-child { padding: 0 12px; }
+  .welcome-hero, #calculadoras, #recursos { grid-template-columns: minmax(0, 1fr); }
+  .welcome-art { max-width: 410px; margin: auto; }
+  .welcome-hero h1 { font-size: clamp(37px, 9.6vw, 56px); }
+  .welcome-hero em { display: inline; }
+  .welcome-hero p { margin: 15px 0 18px; }
+  .welcome-hero > div > div { gap: 6px 14px; }
+  #recursos > div { position: relative; padding-left: 44px; }
+  #recursos svg { position: absolute; left: 0; top: 2px; }
+  #recursos h2 { margin: 0; font-size: 18px; }
+  #recursos p { margin: 4px 0 0; font-size: 15px; }
+  .welcome-site footer span { width: 100%; }
+}

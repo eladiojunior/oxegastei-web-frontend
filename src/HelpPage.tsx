@@ -1,31 +1,7 @@
-import { useState } from 'react'
-import { Check, Copy, HeartHandshake } from 'lucide-react'
-import { QRCodeSVG } from 'qrcode.react'
-import { createPixPayload } from './pix'
+import Support from './Support'
 import './help.css'
 
-const pixKey = 'eladiojunior@gmail.com'
-const pixRecipient = 'Eladio Lima Magalhaes Junior'
-const pixCity = 'Brasília'
-const pixPayload = createPixPayload({
-  key: pixKey,
-  amount: 50,
-  recipient: pixRecipient,
-  city: pixCity,
-})
-
 export default function HelpPage() {
-  const [copyMessage, setCopyMessage] = useState('')
-
-  async function copy(value: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopyMessage(`${label} copiado.`)
-    } catch {
-      setCopyMessage('Não foi possível copiar automaticamente. Selecione e copie o texto exibido.')
-    }
-  }
-
   return (
     <div className="page-wrap domain-page help-page">
       <header className="domain-header">
@@ -72,28 +48,7 @@ export default function HelpPage() {
         </div>
       </section>
 
-      <section className="panel help-donation" aria-labelledby="help-donation-title">
-        <div className="help-donation-copy">
-          <h2 id="help-donation-title"><HeartHandshake size={20} aria-hidden="true" /> O software é gratuito.</h2>
-          <p>Se o Oxe, Gastei! for útil para você, pode apoiar o trabalho do desenvolvedor com uma doação voluntária via PIX. O valor sugerido é <strong>R$ 50,00</strong>.</p>
-          <div className="help-pix-key"><span>Chave PIX · e-mail</span><code>{pixKey}</code></div>
-          <div className="help-pix-recipient"><span>Beneficiário</span><strong>{pixRecipient} · {pixCity}</strong></div>
-          <div className="help-copy-actions">
-            <button className="primary-button" type="button" onClick={() => void copy(pixPayload, 'Código PIX')}>
-              <Copy size={16} aria-hidden="true" /> Copiar código PIX
-            </button>
-            <button className="cancel-button" type="button" onClick={() => void copy(pixKey, 'Chave PIX')}>
-              <Copy size={16} aria-hidden="true" /> Copiar chave
-            </button>
-          </div>
-          <p className="help-copy-message" role="status" aria-live="polite">{copyMessage && <><Check size={15} aria-hidden="true" /> {copyMessage}</>}</p>
-        </div>
-        <div className="help-pix-card">
-          <QRCodeSVG value={pixPayload} size={208} level="M" includeMargin title="QR Code PIX para doação sugerida de R$ 50,00" />
-          <strong>Doação sugerida</strong>
-          <span>R$ 50,00</span>
-        </div>
-      </section>
+      <Support />
     </div>
   )
 }

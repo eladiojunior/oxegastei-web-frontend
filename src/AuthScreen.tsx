@@ -4,12 +4,13 @@ import { authApi, type LoginResponse } from './services/auth'
 import { LegalLinks } from './LegalPage'
 
 type AuthView = 'login' | 'register' | 'activate' | 'login-code'
+const home = window.location.hostname === 'app.oxegastei.com.br' ? 'https://oxegastei.com.br/' : '/'
 
 export default function AuthScreen({ onAuthenticated, initialMessage = '' }: {
   onAuthenticated: (session: LoginResponse) => void
   initialMessage?: string
 }) {
-  const [view, setView] = useState<AuthView>('login')
+  const [view, setView] = useState<AuthView>(() => new URLSearchParams(window.location.search).has('cadastro') ? 'register' : 'login')
   const [name, setName] = useState('')
   const [rememberEmail, setRememberEmail] = useState(() => localStorage.getItem('gfin.rememberEmail') === 'true')
   const [email, setEmail] = useState(() => localStorage.getItem('gfin.rememberEmail') === 'true' ? localStorage.getItem('gfin.email') ?? '' : '')
@@ -108,7 +109,7 @@ export default function AuthScreen({ onAuthenticated, initialMessage = '' }: {
     <main className="auth-page">
       <section className="auth-visual" aria-label="Conheça o Oxe, Gastei!">
         <div className="auth-visual-inner">
-          <a className="auth-brand" href="#login">
+          <a className="auth-brand" href={home}>
             <img className="auth-brand-mark" src="/oxegastei-icon.svg" width="31" height="31" alt="" />
             <span>Oxe, Gastei!</span>
           </a>
@@ -119,7 +120,7 @@ export default function AuthScreen({ onAuthenticated, initialMessage = '' }: {
       </section>
       <section className="auth-content" id="login">
         <div className="auth-mobile-brand">
-          <a className="auth-brand" href="#login">
+          <a className="auth-brand" href={home}>
             <img className="auth-brand-mark" src="/oxegastei-icon.svg" width="29" height="29" alt="" />
             <span>Oxe, Gastei!</span>
           </a>
