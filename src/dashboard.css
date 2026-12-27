@@ -200,3 +200,235 @@
     text-align: left;
   }
 }
+
+.nature-panel {
+  container-type: inline-size;
+  margin-bottom: 17px;
+  padding: 18px;
+}
+
+.nature-panel .panel-header {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nature-panel .panel-header p {
+  color: #53655f;
+}
+
+.nature-panel .panel-header p::first-letter {
+  text-transform: uppercase;
+}
+
+.nature-content {
+  display: grid;
+  grid-template-columns: minmax(210px, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 20px;
+  padding-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nature-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  align-self: center;
+}
+
+.nature-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.nature-ring g {
+  cursor: pointer;
+}
+
+.nature-ring g:hover, .nature-ring g:focus-visible {
+  filter: brightness(.78);
+}
+
+.nature-ring g:focus-visible {
+  outline: 2px solid var(--ink);
+}
+
+.nature-list button {
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nature-list button:hover, .nature-list summary:hover {
+  background: #f1f7f5;
+}
+
+.nature-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 4vw, 22px);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.nature-dialog .modal-heading {
+  margin-bottom: 0;
+}
+
+.nature-dialog p, .nature-dialog li span {
+  display: block;
+  margin: 3px 0 0;
+  color: #53655f;
+  font-size: 13px;
+}
+
+.nature-total, .nature-dialog li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nature-total strong {
+  font-size: 17px;
+}
+
+.nature-dialog ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nature-dialog li div {
+  flex: 1 1 135px;
+}
+
+.nature-dialog li:last-child {
+  border: 0;
+}
+
+.nature-ring > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--surface);
+  text-align: center;
+  color: #53655f;
+  font-size: 13px;
+}
+
+.nature-ring strong {
+  color: var(--ink);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  padding-inline: 8px;
+}
+
+.nature-list, .nature-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nature-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.nature-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) minmax(0, auto) 56px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 6px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.nature-row i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.nature-row strong, .nature-share {
+  text-align: right;
+}
+
+.nature-share {
+  color: #53655f;
+  font-size: 13px;
+}
+
+.nature-list summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--green);
+}
+
+.nature-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.nature-list summary .nature-row > span:first-of-type {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nature-list summary:focus-visible, .nature-panel button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.nature-list ul .nature-row::before {
+  content: '';
+}
+
+@container (max-width: 610px) {
+  .nature-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .nature-ring {
+    width: min(100%, 190px);
+  }
+}
+
+@container (max-width: 375px) {
+  .nature-row {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    gap: 3px 8px;
+    padding-block: 9px;
+  }
+
+  .nature-row strong {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .nature-share {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+}

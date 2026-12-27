@@ -7,6 +7,22 @@ export type AccessEvent = {
   metodoAutenticacao: string | null
 }
 
+export type EmailCommunication = {
+  destinatario: string | null
+  assunto: string | null
+  dataHoraEnvio: string | null
+  zonaHoraria: string | null
+  identificador: string | null
+  statusEnvio: string | null
+}
+
+export type EmailCommunicationPage = {
+  pagina: number
+  limite: number
+  temProximaPagina: boolean
+  comunicacoes: EmailCommunication[]
+}
+
 type AccessPage = { acessos: AccessEvent[] }
 type SessionClaims = { sub?: string; dataUltimoAcesso?: string }
 
@@ -30,10 +46,13 @@ export function readSessionClaims(token: string): SessionClaims {
 }
 
 export const accessLimit = 20
+export const communicationLimit = 20
 
 export const profileApi = {
   listAccesses: (token: string, signal: AbortSignal) =>
     request<AccessPage>(`/usuarios/acessos?pagina=0&limite=${accessLimit}`, { token, signal }),
+  listEmailCommunications: (token: string, page: number, signal: AbortSignal) =>
+    request<EmailCommunicationPage>(`/usuarios/comunicacoes-email?pagina=${page}&limite=${communicationLimit}`, { token, signal }),
   changePassword: (token: string, userId: string, senhaUsuario: string) =>
     request(`/usuarios/${encodeURIComponent(userId)}`, { token, method: 'PUT', body: { senhaUsuario } }),
 }

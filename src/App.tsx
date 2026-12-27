@@ -2,16 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Bell,
   ChevronRight, CircleHelp, CreditCard, Gauge,
-  LayoutGrid, ListChecks, Menu, Plus, Search, Tags, Wallet, X,
+  LayoutGrid, ListChecks, Menu, Plus, Tags, Wallet, X,
 } from 'lucide-react'
 import AuthScreen from './AuthScreen'
 import BankingPage from './BankingPage'
 import Dashboard from './Dashboard'
 import HelpPage from './HelpPage'
+import MovementSearch from './MovementSearch'
 import { localDate } from './dates'
 import DomainPage, { domainTitles } from './DomainPage'
 import LegalPage, { legalDocumentFromHash } from './LegalPage'
-import MovementsPage from './MovementsPage'
+import MovementsPage, { type MovementTarget } from './MovementsPage'
+import { Notices, NotificationCenter, NotificationModal, type NotificationDialog } from './Notifications'
+import { useNotifications } from './useNotifications'
 import ProfilePage from './ProfilePage'
 import { clearStoredSession, persistSession, restoreSession, type LoginResponse } from './services/auth'
 import type { DomainResource, EntryType } from './services/domain'
@@ -26,7 +29,7 @@ const domainNav = [
   { resource: 'formas', icon: ListChecks },
 ] as const
 
-type Page = (typeof navItems)[number]['name'] | DomainResource | 'Meu perfil'
+type Page = (typeof navItems)[number]['name'] | DomainResource | 'Meu perfil' | 'Notificações'
 
 function AppShell() {
   const [session, setSession] = useState<LoginResponse | null>(() => restoreSession())
@@ -35,7 +38,11 @@ function AppShell() {
   const [showBalance, setShowBalance] = useState(true)
   const [dashboardPeriod, setDashboardPeriod] = useState(() => localDate(new Date()).slice(0, 7))
   const [menuOpen, setMenuOpen] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [dialog, setDialog] = useState<NotificationDialog | null>(null)
+  const [target, setTarget] = useState<MovementTarget>()
+  const [movementKey, setMovementKey] = useState(0)
+  const bell = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
   const [startCreating, setStartCreating] = useState<EntryType | null>(null)
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const menuClose = useRef<HTMLButtonElement>(null)
@@ -50,13 +57,15 @@ function AppShell() {
     clearStoredSession()
     setSessionExpired(expired)
     setSession(null)
+    setDialog(null)
+    setTarget(undefined)
     setActiveNav('Visão geral')
     setMenuOpen(false)
     setStartCreating(null)
     setDashboardPeriod(localDate(new Date()).slice(0, 7))
-    setNotice('')
   }, [])
   const onSessionExpired = useCallback(() => signOut(true), [signOut])
+  const feed = useNotifications(session?.accessToken, onSessionExpired)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -80,10 +89,27 @@ function AppShell() {
   }
 
   function navigate(page: Page, createMovement: EntryType | null = null) {
+    setTarget(undefined)
     setActiveNav(page)
     setStartCreating(createMovement)
     setMenuOpen(false)
   }
+
+  function goToMovement(next: MovementTarget) {
+    setDialog(null)
+    navigate('Lançamentos')
+    setDashboardPeriod(next.period)
+    setTarget(next)
+    setMovementKey(key => key + 1)
+  }
+
+  function showDialog(next: NotificationDialog) {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setDialog(next)
+  }
+  const open = (id: string) => showDialog({ id })
+  const preferences = () => showDialog('preferences')
+  const central = activeNav === 'Notificações'
 
   const domainResource = activeNav === 'naturezas' || activeNav === 'formas' ? activeNav : null
   const bankingResource = activeNav === 'Contas' ? 'accounts' : activeNav === 'Cartões' ? 'cards' : null
@@ -130,28 +156,54 @@ function AppShell() {
       {menuOpen && <div className="mobile-scrim" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
 
       <main id="inicio" className="main-content" inert={menuOpen}>
-        <header className="topbar"><button ref={menuTrigger} className="icon-button menu-trigger" type="button" aria-label="Abrir menu" aria-controls="app-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={21} /></button><div className="breadcrumb">Meu espaço <ChevronRight size={15} /> <strong>{activeTitle}</strong></div><div className="topbar-actions"><button className="icon-button search-button" aria-label="Buscar" onClick={() => setNotice('Busca estará disponível em breve.')}><Search size={19} /></button><button className="icon-button notification-button" aria-label="Notificações" onClick={() => setNotice('Você está em dia. Nenhuma notificação nova.')}><Bell size={19} /><i /></button><div className="topbar-divider" /><button className="help-link" onClick={() => navigate('Ajuda')}><CircleHelp size={17} /><span>Ajuda</span></button></div></header>
+        <header className="topbar">
+          <button ref={menuTrigger} className="icon-button menu-trigger" type="button" aria-label="Abrir menu"
+            aria-controls="app-sidebar" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={21} /></button>
+          <div className="breadcrumb">Meu espaço <ChevronRight size={15} /> <strong>{activeTitle}</strong></div>
+          <div className="topbar-actions">
+          <MovementSearch token={session.accessToken} onSessionExpired={onSessionExpired} go={goToMovement}/>
+          <button ref={bell} className="icon-button notification-button" type="button"
+            aria-label={`Notificações, ${feed.unread} ${feed.unread === 1 ? 'não lida' : 'não lidas'}`}
+            onClick={() => navigate('Notificações')}>
+            <Bell size={20} aria-hidden="true"/>
+            {feed.unread > 0 && <span aria-hidden="true">{feed.unread > 9 ? '9+' : feed.unread}</span>}
+          </button>
+          <div className="topbar-divider" /><button className="help-link" onClick={() => navigate('Ajuda')}><CircleHelp size={17} /><span>Ajuda</span></button></div></header>
+        {!menuOpen && <Notices feed={feed} open={open} central={central} goToCenter={() => navigate('Notificações')} />}
         {domainResource ? (
           <DomainPage key={domainResource} resource={domainResource} token={session.accessToken} onSessionExpired={onSessionExpired} />
         ) : activeNav === 'Lançamentos' ? (
-          <MovementsPage token={session.accessToken} onSessionExpired={onSessionExpired} startCreating={startCreating} initialPeriod={dashboardPeriod} />
+          <MovementsPage key={movementKey} token={session.accessToken} onSessionExpired={onSessionExpired}
+            startCreating={startCreating} initialPeriod={dashboardPeriod} target={target} onChanged={feed.changed} />
+        ) : central ? (
+          <NotificationCenter token={session.accessToken} onSessionExpired={onSessionExpired} feed={feed} open={open} preferences={preferences}/>
         ) : bankingResource ? (
           <BankingPage key={bankingResource} resource={bankingResource} token={session.accessToken} onSessionExpired={onSessionExpired} />
         ) : activeNav === 'Ajuda' ? (
           <HelpPage />
         ) : activeNav === 'Meu perfil' ? (
-          <ProfilePage session={session} onSignOut={() => signOut(false)} onSessionExpired={onSessionExpired} />
+          <ProfilePage session={session} onSignOut={() => signOut(false)} onSessionExpired={onSessionExpired} onPreferences={preferences} />
         ) : (
-          <Dashboard
-            name={session.nomeUsuario} token={session.accessToken} period={dashboardPeriod} showBalance={showBalance}
-            onToggleBalance={() => setShowBalance(visible => !visible)} onPeriodChange={setDashboardPeriod}
-            onOpenMovements={create => navigate('Lançamentos', create)} onSessionExpired={onSessionExpired}
-          />
+          <div className="dashboard-area">
+            <Dashboard
+              name={session.nomeUsuario} token={session.accessToken} period={dashboardPeriod} showBalance={showBalance}
+              onToggleBalance={() => setShowBalance(visible => !visible)} onPeriodChange={setDashboardPeriod}
+              onOpenMovements={create => navigate('Lançamentos', create)} onSessionExpired={onSessionExpired}
+            />
+            {!menuOpen && <button className="floating-add" aria-label="Abrir lançamentos" onClick={() => navigate('Lançamentos')}><Plus size={23}/></button>}
+          </div>
         )}
       </main>
+      {dialog && <NotificationModal dialog={dialog} token={session.accessToken} onSessionExpired={onSessionExpired}
+        onRead={feed.read} go={goToMovement} close={() => {
+          setDialog(null)
+          requestAnimationFrame(() => {
+            const previous = returnFocus.current
+            const button = previous?.isConnected && previous !== document.body ? previous : bell.current
+            button?.focus({ preventScroll: true })
+          })
+        }} />}
 
-      {notice && <div className="toast" role="status" inert={menuOpen}><span>{notice}</span><button aria-label="Fechar aviso" onClick={() => setNotice('')}><X size={16}/></button></div>}
-      {activeNav === 'Visão geral' && !menuOpen && <button className="floating-add" aria-label="Abrir lançamentos" onClick={() => navigate('Lançamentos')}><Plus size={23}/></button>}
     </div>
   )
 }

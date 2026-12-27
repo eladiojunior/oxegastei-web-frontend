@@ -314,3 +314,7 @@
     gap: 0;
   }
 }
+.domain-tag.domain-tag-overdue {
+  background: #ffedeb;
+  color: #a0392f;
+}

@@ -27,12 +27,18 @@ function handleError(cause: unknown, onSessionExpired: () => void, fallback: str
   return cause instanceof ApiError ? cause.message : fallback
 }
 
-export default function MovementsPage({ token, onSessionExpired, startCreating, initialPeriod }: SessionProps & {
+export type MovementTarget = { id: string; type: EntryType; period: string; source?: 'search' | 'notification' }
+
+export default function MovementsPage({ token, onSessionExpired, startCreating, initialPeriod, target, onChanged }: SessionProps & {
+  target?: MovementTarget
+  onChanged: (id?: string) => void
   startCreating: EntryType | null
   initialPeriod: string
 }) {
-  const [type, setType] = useState<EntryType>(startCreating ?? 1)
+  const [type, setType] = useState<EntryType>(target?.type ?? startCreating ?? 1)
+  const highlighted = useRef<HTMLLIElement>(null)
   const [frequency, setFrequency] = useState<Frequency>('mensais')
+  const [overdueOnly, setOverdueOnly] = useState(false)
   const [period, setPeriod] = useState(initialPeriod)
   const [list, setList] = useState<LoadState<Movement[]>>({})
   const [references, setReferences] = useState<LoadState<References>>({})
@@ -43,6 +49,13 @@ export default function MovementsPage({ token, onSessionExpired, startCreating, 
   const kind = type === 1 ? 'despesa' : 'receita'
   const monthly = frequency === 'mensais'
   const listPeriod = monthly ? period : ''
+  const highlightId = target?.type === type && target.period === listPeriod && !revision ? target.id : undefined
+
+  useEffect(() => {
+    if (!highlightId || !list.data) return
+    highlighted.current?.focus({ preventScroll: true })
+    highlighted.current?.scrollIntoView({ block: 'center' })
+  }, [highlightId, list.data])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -84,6 +97,7 @@ export default function MovementsPage({ token, onSessionExpired, startCreating, 
   }
 
   function onSaved(message: string, savedDate?: string, warning = false) {
+    onChanged(action?.entry?.id)
     setAction(null)
     setFeedback({ message, warning })
     setList({})
@@ -95,6 +109,9 @@ export default function MovementsPage({ token, onSessionExpired, startCreating, 
   }
 
   const today = localDate(new Date())
+  const isOverdue = (entry: Movement) => !entry.settled && !!entry.date && entry.date < today
+  const overdueEntries = monthly ? list.data?.filter(isOverdue) : undefined
+  const visibleEntries = monthly && overdueOnly ? overdueEntries : list.data
   const initialDate = action?.kind === 'save' && action.template
     ? localDate(monthDate(period, 0, action.template.day))
     : today.startsWith(period) ? today : `${period}-01`
@@ -117,8 +134,19 @@ export default function MovementsPage({ token, onSessionExpired, startCreating, 
           </div>
           <div className="domain-type-filter" role="group" aria-label="Frequência">
             <button type="button" aria-pressed={monthly} onClick={() => !monthly && changeView(() => setFrequency('mensais'))}>Mensais</button>
-            <button type="button" aria-pressed={!monthly} onClick={() => monthly && changeView(() => setFrequency('fixas'))}>Fixas</button>
+            <button type="button" aria-pressed={!monthly} onClick={() => monthly && changeView(() => {
+              setFrequency('fixas')
+              setOverdueOnly(false)
+            })}>Fixas</button>
           </div>
+          {monthly && (
+            <div className="domain-type-filter" role="group" aria-label="Situação dos lançamentos">
+              <button type="button" aria-pressed={!overdueOnly} onClick={() => setOverdueOnly(false)}>Todos</button>
+              <button type="button" aria-pressed={overdueOnly} onClick={() => setOverdueOnly(true)}>
+                Vencidos{overdueEntries && ` (${overdueEntries.length})`}
+              </button>
+            </div>
+          )}
           {monthly && <MonthPicker period={period} label="Mês dos lançamentos" onChange={next => changeView(() => setPeriod(next))} />}
         </div>
 
@@ -127,11 +155,16 @@ export default function MovementsPage({ token, onSessionExpired, startCreating, 
             <p role="alert">{list.error}</p>
             <button type="button" className="cancel-button" onClick={() => changeView(() => setRevision(value => value + 1))}>Tentar novamente</button>
           </div>
-        ) : !list.data ? <p className="domain-list-state" role="status">Carregando lançamentos…</p>
-          : list.data.length === 0 ? <p className="domain-list-state">{monthly ? `Nenhuma ${kind} neste mês.` : `Nenhuma ${kind} fixa cadastrada.`}</p>
+        ) : !visibleEntries ? <p className="domain-list-state" role="status">Carregando lançamentos…</p>
+          : visibleEntries.length === 0 ? (
+            <p className="domain-list-state" role="status">
+              {monthly ? `Nenhuma ${kind}${overdueOnly ? ' vencida' : ''} neste mês.` : `Nenhuma ${kind} fixa cadastrada.`}
+            </p>
+          )
             : (
               <ul className="domain-list">
-                {list.data.map(entry => {
+                {visibleEntries.map(entry => {
+                  const overdue = isOverdue(entry)
                   const nature = references.data?.natures.find(item => item.id === entry.natureId)
                   const form = references.data?.forms.find(item => item.id === entry.formId)
                   const details = [
@@ -140,18 +173,25 @@ export default function MovementsPage({ token, onSessionExpired, startCreating, 
                     form?.name,
                   ].filter(Boolean).join(' · ')
                   return (
-                    <li className="domain-row movement-row" key={entry.id}>
+                    <li className="domain-row movement-row" key={entry.id} tabIndex={-1}
+                      ref={entry.id === highlightId ? highlighted : undefined} data-highlight={entry.id === highlightId}>
                       <div className="domain-item">
+                        {entry.id === highlightId && <p>{target?.source === 'search' ? 'Resultado da busca' : 'Da notificação'}</p>}
                         <strong>{entry.description}</strong>
                         {details && <p>{details}</p>}
                         {entry.note && <p>{entry.note}</p>}
                         <div className="domain-tags">
                           <span className={`domain-tag ${type === 1 ? 'domain-tag-expense' : 'domain-tag-income'}`}>{currency.format(entry.value)}</span>
-                          {monthly && <span className={`domain-tag ${entry.settled ? 'domain-tag-income' : ''}`}>
-                            {entry.settled ? (type === 1 ? 'Paga' : 'Recebida') : 'Pendente'}
+                          {monthly && <span className={`domain-tag ${entry.settled ? 'domain-tag-income' : overdue ? 'domain-tag-overdue' : ''}`}>
+                            {entry.settled ? (type === 1 ? 'Paga' : 'Recebida') : overdue ? 'Vencida' : 'Pendente'}
                           </span>}
                         </div>
-                        {entry.settled && entry.settledValue != null && <p>Valor liquidado {currency.format(entry.settledValue)}{entry.settledDate && ` · ${entry.settledDate}`}</p>}
+                        {entry.settled && (entry.settledValue != null || entry.settledDate) && (
+                          <p>{type === 1 ? 'Pagamento' : 'Recebimento'}
+                            {entry.settledDate && <> em <time dateTime={entry.settledDate}>{formatDate(entry.settledDate)}</time></>}
+                            {entry.settledValue != null && ` · ${currency.format(entry.settledValue)}`}
+                          </p>
+                        )}
                       </div>
                       <div className="domain-row-actions movement-actions" role="group" aria-label={`Ações de ${entry.description}`}>
                         {!monthly && <button className="cancel-button" type="button" onClick={() => open({ kind: 'save', frequency: 'mensais', template: entry })}>Lançar no mês</button>}
@@ -256,6 +296,8 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
   const kind = expense ? 'despesa' : 'receita'
   const monthly = action.frequency === 'mensais'
   const entry = action.entry
+  const [plannedDate, setPlannedDate] = useState(entry?.date ?? initialDate)
+  const settlementLabel = expense ? 'Data de pagamento' : 'Data de recebimento'
   const source = action.kind === 'save' ? entry ?? action.template : entry
   const [previewAmount, setPreviewAmount] = useState(source?.value ?? NaN)
   const [installmentCount, setInstallmentCount] = useState('2')
@@ -322,7 +364,13 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
     setError('')
     setPending(true)
     try {
+      function readSettlementDate() {
+        const date = parseDate(String(data.get('settlementDate') ?? ''))
+        if (!date) throw new Error(`${settlementLabel} inválida. Use o formato dd/mm/aaaa.`)
+        return date
+      }
       if (action.kind === 'save') {
+        const settlementDate = settleNow ? readSettlementDate() : undefined
         const description = String(data.get('description') ?? '').trim()
         const date = monthly ? parseDate(String(data.get('date') ?? '')) : undefined
         if (monthly && !date) throw new Error('Informe uma data válida no formato dd/mm/aaaa.')
@@ -370,10 +418,10 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
         } else {
           await movementsApi.save(type, action.frequency, token, values, entry)
         }
-        if (settleNow) {
+        if (settlementDate) {
           try {
             if (!savedId) throw new Error('Lançamento sem identificador.')
-            await movementsApi.settle(type, token, savedId, { formId, linkId, amount: savedAmount, discount: 0, interest: 0 })
+            await movementsApi.settle(type, token, savedId, { date: settlementDate, formId, linkId, amount: savedAmount, discount: 0, interest: 0 })
           } catch (cause) {
             if (cause instanceof ApiError && cause.status === 401) {
               onSessionExpired()
@@ -396,7 +444,7 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
         if (expense ? Math.round(discount * 100) > Math.round(action.entry.value * 100) + Math.round(interest * 100) : !(amount > 0)) {
           throw new Error(expense ? 'O desconto supera o valor do pagamento.' : 'Informe um valor recebido maior que zero.')
         }
-        await movementsApi.settle(type, token, action.entry.id, { formId, linkId, amount, discount, interest })
+        await movementsApi.settle(type, token, action.entry.id, { date: readSettlementDate(), formId, linkId, amount, discount, interest })
         onSaved(expense ? 'Pagamento registrado.' : 'Recebimento registrado.')
       } else if (action.kind === 'reverse') {
         await movementsApi.reverse(type, token, action.entry.id)
@@ -430,7 +478,8 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                     <li key={`${record.dataHoraEstorno}-${index}`}>
                       <strong>{currency.format(record.valorTotalLiquidacao)}</strong>
                       <p>Estorno em <time dateTime={record.dataHoraEstorno}>{record.dataHoraEstorno}</time></p>
-                      {record.dataHoraLiquidacao && <p>Liquidação em <time dateTime={record.dataHoraLiquidacao}>{record.dataHoraLiquidacao}</time></p>}
+                      {record.dataLiquidacao && <p>{expense ? 'Pagamento' : 'Recebimento'} em <time dateTime={record.dataLiquidacao}>{formatDate(record.dataLiquidacao)}</time></p>}
+                      {record.dataHoraLiquidacao && <p>Registro da liquidação em <time dateTime={record.dataHoraLiquidacao}>{record.dataHoraLiquidacao}</time></p>}
                       {expense && <p>Desconto {currency.format(record.valorDescontoLiquidacao ?? 0)} · Multa/juros {currency.format(record.valorMultaJurosLiquidacao ?? 0)}</p>}
                     </li>
                   ))}
@@ -457,7 +506,8 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                     <div className="movement-form-grid">
                       <AmountField label={amountLabel} name="amount" value={source?.value}
                           onChange={setPreviewAmount} />
-                      {monthly ? <DateField label={expense ? 'Vencimento' : 'Data de recebimento'} date={entry?.date ?? initialDate} />
+                      {monthly ? <DateField label={expense ? 'Vencimento' : 'Recebimento previsto'} date={entry?.date ?? initialDate}
+                          onChange={text => setPlannedDate(parseDate(text) ?? '')} />
                         : <label className="form-field">{expense ? 'Dia de vencimento' : 'Dia de recebimento'}
                           <input type="number" name="day" min="1" max="31" defaultValue={entry?.day} required /></label>}
                     </div>
@@ -469,7 +519,12 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                     </div>
                   </>
                 )}
-                {action.kind === 'settle' && <p className="modal-description"><strong>{action.entry.description}</strong> · {currency.format(action.entry.value)}</p>}
+                {action.kind === 'settle' && (
+                  <p className="modal-description">
+                    <strong>{action.entry.description}</strong> · {currency.format(action.entry.value)}
+                    {action.entry.date && <><br />{expense ? 'Vencimento' : 'Recebimento previsto'} em {formatDate(action.entry.date)}</>}
+                  </p>
+                )}
                 {action.kind === 'settle' && <ChoiceField label="Forma de lançamento" name="form" value={initialForm} options={formOptions} required />}
                 {action.kind === 'save' && monthly && (
                   <div className="movement-payment">
@@ -489,10 +544,13 @@ function MovementDialog({ action, type, references, initialDate, token, onSessio
                         <label className="form-field">Quantidade de parcelas<input type="number" name="installments" min="2" max="2147483647"
                           value={installmentCount} onChange={event => setInstallmentCount(event.target.value)} required /></label>
                         <InstallmentPreview amount={previewAmount} count={Number(installmentCount)} mode={expense ? installmentAmountMode : 'total'} />
-                        {settleNow && <p className="movement-form-hint">A primeira parcela será liquidada agora. As demais ficam pendentes.</p>}
+                        {settleNow && <p className="movement-form-hint">A data de liquidação vale só para a primeira parcela. As demais ficam pendentes.</p>}
                       </div>
                     )}
                   </div>
+                )}
+                {(action.kind === 'settle' || settleNow) && (
+                  <DateField label={settlementLabel} name="settlementDate" date={plannedDate} />
                 )}
                 {needsLinks && (
                   <details className="movement-optional" open={action.kind === 'settle' || !!(entry?.linkId || entry?.note) || undefined}>

@@ -1,0 +1,115 @@
+.topbar .notification-button {
+  width: 44px;
+  height: 44px;
+  color: #43554f;
+}
+.notification-button span {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 19px;
+  padding: 2px 4px;
+  border-radius: 12px;
+  background: #a54125;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+.alert-strip {
+  display: grid;
+  gap: 8px;
+  max-width: 1370px;
+  margin: 16px auto 0;
+  padding-inline: 43px;
+}
+.alert-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border: 1px solid #cbded8;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.alert-notice > strong { padding: 14px; font-size: 14px; }
+.alert-notice .icon-button { flex: none; width: 44px; height: 44px; color: #52645e; }
+.alert-open, .alert-detail {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #43554f;
+  overflow-wrap: anywhere;
+}
+.alert-open {
+  width: 100%;
+  border: 0;
+  padding: 14px 18px;
+  border-radius: 11px;
+  background: transparent;
+}
+.alert-open strong, .alert-detail strong { color: var(--ink); font-size: 15px; }
+.alert-open small, .alert-detail small { font-size: 12px; color: #56665f; }
+.alert-open svg { vertical-align: middle; }
+.alert-meta, .alert-link, .alert-unread {
+  color: #126f63;
+  font-size: 13px;
+  font-weight: 700;
+}
+.alert-meta svg { vertical-align: -3px; margin-right: 3px; }
+.alert-meta.overdue { color: #a0392f; }
+.alert-center { max-width: 980px; }
+.alert-center .domain-toolbar { padding-block: 6px; justify-content: flex-end; }
+.alert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: none;
+  background: none;
+}
+.alert-list { margin: 0; padding: 0; list-style: none; }
+.alert-list li { border-bottom: 1px solid var(--line); }
+.alert-list .alert-open { border-radius: 0; }
+.alert-open[data-unread="true"], .movement-row[data-highlight="true"] { background: #eaf5f2; }
+.movement-row[data-highlight="true"] { outline: 2px solid var(--green); outline-offset: -2px; }
+.alert-open[data-closed="true"] :is(strong,.alert-meta) { color: #586760; font-weight: 500; }
+.alert-open:hover:not(:disabled) { background: #f0f7f5; }
+.alert-pages { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 12px; font-size: 13px; }
+.alert-center button:disabled { color: #63716c; cursor: default; }
+.alert-pages button:disabled { border-color: transparent; }
+.alert-dialog { padding: 18px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.alert-dialog .modal-heading h2 { font-size: 19px; }
+.alert-current, .alert-settings { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.alert-current h3, .alert-settings legend { font-size: 16px; font-weight: 700; margin: 0; }
+.alert-current p { margin: 6px 0 12px; }
+.alert-settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; border: 0; }
+.alert-settings select { min-width: 0; width: 100%; }
+.alert-dialog .primary-button { width: 100%; }
+.alert-error { padding: 12px; font-size: 14px; }
+.alert-error p, .alert-dialog [role="alert"] { color: #a0392f; }
+:is(.alert-dialog,.alert-center,.alert-strip) :is(button,select):focus-visible {
+  outline: 2px solid #126f63;
+  outline-offset: -2px;
+}
+.alert-dialog .primary-button:focus-visible { outline-color: white; outline-offset: -4px; }
+@media (max-width: 850px) {
+  .alert-strip { padding-inline: 15px; }
+}
+@media (max-width: 620px) {
+  .alert-pages { padding: 8px 4px; font-size: 12px; }
+  .alert-pages .cancel-button { padding: 0 6px; gap: 2px; font-size: 12px; }
+  .alert-open { padding: 12px; }
+  .alert-dialog { padding: 14px; }
+  .alert-settings { gap: 8px; }
+  .alert-settings select { padding-inline: 5px; }
+  .alert-strip + .dashboard-area { display: flow-root; }
+  .alert-strip + .dashboard-area .dashboard-page { padding-bottom: 18px; }
+  .alert-strip + .dashboard-area .floating-add { position: sticky; margin: 0 18px 20px auto; }
+  body:has(.notification-button) { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alert-strip, .alert-dialog, .alert-center { animation: none; transition: none; scroll-behavior: auto; }
+}

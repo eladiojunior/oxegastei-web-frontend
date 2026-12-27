@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { History, KeyRound, LogOut, X } from 'lucide-react'
+import { ArrowLeft, Bell, ChevronLeft, ChevronRight, History, KeyRound, LogOut, Mail, X } from 'lucide-react'
 import { LegalLinks } from './LegalPage'
 import { ApiError } from './services/api'
 import type { LoginResponse } from './services/auth'
-import { accessLimit, profileApi, readSessionClaims, type AccessEvent } from './services/profile'
+import {
+  accessLimit, communicationLimit, profileApi, readSessionClaims,
+  type AccessEvent, type EmailCommunication, type EmailCommunicationPage,
+} from './services/profile'
 import './profile.css'
 
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/u
 
 type AccessState = { events?: AccessEvent[]; error?: string }
+type CommunicationState = { data?: EmailCommunicationPage; error?: string; loading?: boolean }
 type Modal = 'accesses' | 'password'
 
 function channelLabel(value: string | null) {
@@ -23,20 +27,41 @@ function methodLabel(value: string | null) {
   return 'Não informado'
 }
 
-export default function ProfilePage({ session, onSignOut, onSessionExpired }: {
+function formatCommunicationDate(value: string | null) {
+  if (!value) return 'Data não disponível'
+  const parts = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(value)
+  return parts ? `${parts[3]}/${parts[2]}/${parts[1]} ${parts[4]}:${parts[5]}${parts[6] ? `:${parts[6]}` : ''}` : value
+}
+
+function communicationStatus(value: string | null) {
+  switch (value?.toUpperCase()) {
+    case 'ENVIADO': return { label: 'Enviado', className: 'sent' }
+    case 'FALHA': return { label: 'Falha no envio', className: 'failed' }
+    case 'ENVIANDO': return { label: 'Em processamento', className: 'sending' }
+    default: return { label: value || 'Status não disponível', className: 'unknown' }
+  }
+}
+
+export default function ProfilePage({ session, onSignOut, onSessionExpired, onPreferences }: {
+  onPreferences: () => void
   session: Pick<LoginResponse, 'nomeUsuario' | 'emailUsuario' | 'accessToken'>
   onSignOut: () => void
   onSessionExpired: () => void
 }) {
+  const [view, setView] = useState<'account' | 'communications'>('account')
   const [modal, setModal] = useState<Modal | null>(null)
   const [accesses, setAccesses] = useState<AccessState>({})
   const [revision, setRevision] = useState(0)
+  const [communications, setCommunications] = useState<CommunicationState>({})
+  const [communicationPage, setCommunicationPage] = useState(0)
+  const [communicationRevision, setCommunicationRevision] = useState(0)
   const [feedback, setFeedback] = useState('')
   const token = session.accessToken
   const claims = readSessionClaims(token)
   const lastAccess = accesses.events?.[0]?.dataHoraAcesso || claims.dataUltimoAcesso
 
   useEffect(() => {
+    if (view !== 'account') return
     const controller = new AbortController()
     profileApi.listAccesses(token, controller.signal).then(page => {
       if (!controller.signal.aborted) setAccesses({ events: page.acessos })
@@ -46,11 +71,82 @@ export default function ProfilePage({ session, onSignOut, onSessionExpired }: {
       else setAccesses({ error: cause instanceof ApiError ? cause.message : 'Não foi possível carregar o histórico de acessos.' })
     })
     return () => controller.abort()
-  }, [token, onSessionExpired, revision])
+  }, [view, token, onSessionExpired, revision])
+
+  useEffect(() => {
+    if (view !== 'communications') return
+    const controller = new AbortController()
+    setCommunications({ loading: true })
+    profileApi.listEmailCommunications(token, communicationPage, controller.signal).then(data => {
+      if (!controller.signal.aborted) setCommunications({ data })
+    }).catch((cause: unknown) => {
+      if (controller.signal.aborted) return
+      if (cause instanceof ApiError && cause.status === 401) onSessionExpired()
+      else setCommunications({ error: cause instanceof ApiError ? cause.message : 'Não foi possível carregar as comunicações por e-mail.' })
+    })
+    return () => controller.abort()
+  }, [view, token, communicationPage, communicationRevision, onSessionExpired])
 
   function reload() {
     setAccesses({})
     setRevision(value => value + 1)
+  }
+
+  function retryCommunications() {
+    setCommunications({ loading: true })
+    setCommunicationRevision(value => value + 1)
+  }
+
+  if (view === 'communications') {
+    return (
+      <div className="page-wrap domain-page profile-page">
+        <header className="domain-header profile-communications-header">
+          <div>
+            <button className="profile-back-button" type="button" onClick={() => setView('account')}>
+              <ArrowLeft size={17} aria-hidden="true" /> Meu perfil
+            </button>
+            <h1>Comunicações por e-mail</h1>
+            <p>Consulte os e-mails enviados para sua conta, do mais recente ao mais antigo.</p>
+          </div>
+        </header>
+        <section className="panel profile-panel profile-communications" aria-labelledby="profile-communications-title" aria-busy={communications.loading}>
+          <div className="profile-communications-heading">
+            <div>
+              <h2 id="profile-communications-title">Histórico de comunicações</h2>
+              <p>O conteúdo das mensagens não é armazenado; esta lista mostra os dados do envio.</p>
+            </div>
+            <span className="profile-page-size">{communicationLimit} por página</span>
+          </div>
+          {communications.error ? (
+            <div className="profile-communications-state">
+              <p role="alert">{communications.error}</p>
+              <button className="cancel-button" type="button" onClick={retryCommunications}>Tentar novamente</button>
+            </div>
+          ) : communications.loading || !communications.data ? (
+            <p className="profile-communications-state" role="status">Carregando comunicações…</p>
+          ) : communications.data.comunicacoes.length === 0 ? (
+            <p className="profile-communications-state">Nenhum e-mail enviado para sua conta.</p>
+          ) : (
+            <ol className="profile-communication-list">
+              {communications.data.comunicacoes.map((entry, index) => (
+                <CommunicationRow key={entry.identificador || `${communicationPage}-${index}`} entry={entry} />
+              ))}
+            </ol>
+          )}
+          <nav className="profile-communication-pagination" aria-label="Paginação das comunicações por e-mail">
+            <button className="cancel-button" type="button" disabled={communicationPage === 0 || !!communications.loading}
+              onClick={() => setCommunicationPage(page => Math.max(0, page - 1))}>
+              <ChevronLeft size={16} aria-hidden="true" /> Anterior
+            </button>
+            <span>{communications.data ? `Página ${communications.data.pagina + 1}` : `Página ${communicationPage + 1}`}</span>
+            <button className="cancel-button" type="button" disabled={!communications.data?.temProximaPagina || !!communications.loading}
+              onClick={() => setCommunicationPage(page => page + 1)}>
+              Próxima <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </nav>
+        </section>
+      </div>
+    )
   }
 
   return (
@@ -78,6 +174,29 @@ export default function ProfilePage({ session, onSignOut, onSessionExpired }: {
         </div>
         <div className="domain-feedback" role="status">{feedback}</div>
       </section>
+      <section className="panel profile-panel" aria-labelledby="profile-alerts">
+        <h2 id="profile-alerts">Avisos de vencimento</h2>
+        <div className="profile-security-actions">
+          <button className="cancel-button" type="button" onClick={onPreferences}>
+            <Bell size={17} aria-hidden="true" /> Preferências de avisos
+          </button>
+        </div>
+      </section>
+      <section className="panel profile-panel" aria-labelledby="profile-communications-link-title">
+        <div className="profile-communications-entry">
+          <div>
+            <h2 id="profile-communications-link-title">Comunicações por e-mail</h2>
+            <p>Consulte os avisos e as mensagens enviados para sua conta.</p>
+          </div>
+          <button className="cancel-button" type="button" onClick={() => {
+            setCommunicationPage(0)
+            setCommunications({ loading: true })
+            setView('communications')
+          }}>
+            <Mail size={17} aria-hidden="true" /> Consultar e-mails
+          </button>
+        </div>
+      </section>
       <section className="panel profile-panel" aria-labelledby="profile-legal-title">
         <h2 id="profile-legal-title">Termos e privacidade</h2>
         <nav className="profile-legal-links" aria-labelledby="profile-legal-title"><LegalLinks /></nav>
@@ -88,6 +207,27 @@ export default function ProfilePage({ session, onSignOut, onSessionExpired }: {
         onPasswordChanged={() => { setModal(null); setFeedback('Senha alterada com sucesso.') }}
       />}
     </div>
+  )
+}
+
+function CommunicationRow({ entry }: { entry: EmailCommunication }) {
+  const status = communicationStatus(entry.statusEnvio)
+  const date = formatCommunicationDate(entry.dataHoraEnvio)
+  return (
+    <li>
+      <div className="profile-communication-topline">
+        <h3>{entry.assunto || 'Sem assunto'}</h3>
+        <span className={`profile-communication-status status-${status.className}`}>{status.label}</span>
+      </div>
+      <dl>
+        <div><dt>Destinatário</dt><dd>{entry.destinatario || 'Não informado'}</dd></div>
+        <div><dt>Data e hora</dt><dd>
+          {entry.dataHoraEnvio ? <time dateTime={entry.dataHoraEnvio}>{date}</time> : date}
+          {entry.zonaHoraria && <span className="profile-communication-timezone"> · {entry.zonaHoraria}</span>}
+        </dd></div>
+        {entry.identificador && <div><dt>Identificador</dt><dd>{entry.identificador}</dd></div>}
+      </dl>
+    </li>
   )
 }
 

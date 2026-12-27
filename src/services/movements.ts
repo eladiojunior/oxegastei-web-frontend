@@ -39,7 +39,7 @@ type MonthlyExpense = {
   dataVencimentoDespesa: string
   textoObservacaoDespesa?: string
   hasDespesaLiquidada: boolean
-  dataHoraLiquidacaoDespesa?: string
+  dataLiquidacao?: string | null
   valorTotalLiquidacaoDespesa?: number
   dataHoraRegistroDespesa?: string
 }
@@ -53,7 +53,7 @@ type MonthlyIncome = {
   idFormaLancamento: string | null
   dataRecebimentoReceita: string
   isReceitaLiquidada: boolean
-  dataHoraLiquidacaoReceita?: string
+  dataLiquidacao?: string | null
   valorTotalLiquidacaoReceita?: number
   dataHoraRegistroReceita?: string
 }
@@ -76,6 +76,7 @@ type FixedIncome = {
 }
 
 export type Reversal = {
+  dataLiquidacao?: string | null
   dataHoraEstorno: string
   dataHoraLiquidacao: string
   valorTotalLiquidacao: number
@@ -84,6 +85,7 @@ export type Reversal = {
 }
 
 type Settlement = {
+  date: string
   formId: string
   linkId: string | null
   amount: number
@@ -160,14 +162,14 @@ export const movementsApi = {
         id: row.idDespesaMensal, description: row.descricaoDespesa, value: row.valorDespesa,
         natureId: row.idNaturezaContaDespesa, formId: row.idFormaLancamento, linkId: row.codigoVinculoFormaLiquidacao, fixedId: row.idDespesaFixa,
         date: sortableDate(row.dataVencimentoDespesa)?.slice(0, 10), note: row.textoObservacaoDespesa, settled: row.hasDespesaLiquidada,
-        settledValue: row.valorTotalLiquidacaoDespesa, settledDate: row.dataHoraLiquidacaoDespesa,
+        settledValue: row.valorTotalLiquidacaoDespesa, settledDate: row.dataLiquidacao ?? undefined,
         recordedAt: sortableDate(row.dataHoraRegistroDespesa),
       }))
     }
     return (await request<MonthlyIncome[]>(path, options)).map(row => ({
       id: row.idReceitaMensal, description: row.textoDescricaoReceita, value: row.valorReceita,
       natureId: row.idNaturezaContaReceita, formId: row.idFormaLancamento, fixedId: row.idReceitaFixa, date: sortableDate(row.dataRecebimentoReceita)?.slice(0, 10),
-      settled: row.isReceitaLiquidada, settledValue: row.valorTotalLiquidacaoReceita, settledDate: row.dataHoraLiquidacaoReceita,
+      settled: row.isReceitaLiquidada, settledValue: row.valorTotalLiquidacaoReceita, settledDate: row.dataLiquidacao ?? undefined,
       recordedAt: sortableDate(row.dataHoraRegistroReceita),
     }))
   },
@@ -225,7 +227,9 @@ export const movementsApi = {
       valorDesconto: values.discount, valorMultaJuros: values.interest,
     } : { idFormaLancamento: values.formId, valorTotal: values.amount }
 
-    return request(`${pathFor(type, 'mensais', id)}/liquidar`, { token, method: 'POST', body })
+    return request(`${pathFor(type, 'mensais', id)}/liquidar`, {
+      token, method: 'POST', body: { ...body, dataLiquidacao: values.date },
+    })
   },
 
   reverse(type: EntryType, token: string, id: string) {

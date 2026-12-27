@@ -1,0 +1,134 @@
+.topbar .search-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  color: #43554f;
+}
+
+dialog.search-dialog {
+  width: min(640px, calc(100% - 24px));
+  margin: min(8dvh, 64px) auto auto;
+  max-height: 88dvh;
+  padding: 16px 22px 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.search-dialog .domain-search {
+  width: 100%;
+  min-height: 48px;
+  border-color: #abbfb7;
+}
+
+.search-dialog .domain-search:focus-within {
+  border-color: var(--green);
+  outline: 2px solid #b9dfd6;
+}
+
+.search-dialog .domain-search input {
+  flex: 1;
+  width: 100%;
+  font-size: 16px;
+  outline: none;
+}
+
+.search-dialog input::placeholder { color: #62716b; }
+.search-tools, .search-results nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.search-tools button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+
+.search-tools button, .search-presets button, .search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #126f63;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.search-caption, .search-dialog small {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #52625b;
+  font-weight: 400;
+}
+
+.search-dialog .form-field { min-width: 0; margin-bottom: 6px; }
+.search-dialog select { min-width: 0; width: 100%; }
+.search-dialog .movement-form-grid { padding: 6px 0 12px; }
+.search-dialog .movement-form-grid .search-caption { align-self: center; margin: 0; }
+.search-dialog .movement-date .icon-button { width: 40px; }
+.search-presets h3 { margin: 12px 0 6px; font-size: 15px; }
+.search-presets button, .search-row {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.search-presets svg { flex: none; color: #126f63; }
+.search-presets svg:last-child { margin-left: auto; }
+.search-presets button:hover, .search-row:enabled:hover { background: #f0f7f5; }
+.search-dialog :is(button, select):focus-visible { outline: 2px solid #126f63; outline-offset: -2px; }
+.search-results { padding-top: 8px; }
+.search-results [role="status"] { scroll-margin-top: 12px; }
+.search-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  background: #eaf5f2;
+  border-radius: 10px;
+}
+.search-totals dt { font-size: 13px; color: #43554f; }
+.search-totals dd { margin: 0; font-size: 18px; font-weight: 700; }
+.search-totals, .search-row { font-variant-numeric: tabular-nums; }
+.search-results small { margin: 2px 0 0; }
+.search-results ul { margin: 0; padding: 0; list-style: none; }
+.search-row { justify-content: space-between; }
+.search-row > span { min-width: 0; }
+.search-row > span:last-child { flex: none; max-width: 47%; text-align: right; }
+.search-row small[data-overdue="true"] { color: #a0392f; font-weight: 600; }
+.search-results nav { padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.search-dialog button:disabled { cursor: default; opacity: .75; }
+
+@media (max-width: 620px) {
+  .topbar .topbar-actions { gap: 2px; }
+  .topbar .breadcrumb { min-width: 0; overflow: hidden; }
+  .topbar .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  dialog.search-dialog {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 10px 14px max(18px, env(safe-area-inset-bottom));
+    border: none;
+    border-radius: 0;
+  }
+  .search-dialog .modal-heading { margin-bottom: 6px; }
+  .search-dialog .modal-heading h2 { font-size: 18px; }
+  .search-results nav .cancel-button { padding-inline: 9px; }
+  .search-dialog .domain-search { padding-inline: 8px; gap: 6px; }
+}
+
+@media (max-width: 460px) {
+  .topbar .breadcrumb { font-size: 0; gap: 0; }
+  .topbar .breadcrumb svg { display: none; }
+  .topbar .breadcrumb strong { font-size: 12px; }
+  .search-dialog .movement-form-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

@@ -10,16 +10,20 @@ function maskDate(value: string) {
   return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/')
 }
 
-export default function DateField({ label, date }: { label: string; date: string }) {
+export default function DateField({ label, date, name = 'date', required = true, onChange }: {
+  label: string; date: string; name?: string; required?: boolean; onChange?: (text: string) => void
+}) {
   const id = useId()
   const field = useRef<HTMLInputElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  const [value, setValue] = useState(() => formatDate(date))
+  const [editedValue, setValue] = useState<string>()
+  const value = editedValue ?? formatDate(date)
   const isoDate = parseDate(value)
   const canOpenCalendar = 'showPicker' in HTMLInputElement.prototype
 
   function update(next: string) {
     setValue(next)
+    onChange?.(next)
     field.current?.setCustomValidity(next && !parseDate(next) ? 'Informe uma data válida no formato dd/mm/aaaa.' : '')
   }
 
@@ -27,7 +31,7 @@ export default function DateField({ label, date }: { label: string; date: string
     <div className="form-field">
       <label htmlFor={id}>{label}</label>
       <div className="movement-date">
-        <input ref={field} id={id} name="date" type="text" inputMode="numeric" placeholder="dd/mm/aaaa" required
+        <input ref={field} id={id} name={name} type="text" inputMode="numeric" placeholder="dd/mm/aaaa" required={required}
           value={value} onChange={event => {
             const target = event.currentTarget
             const raw = target.value
@@ -43,7 +47,7 @@ export default function DateField({ label, date }: { label: string; date: string
           }} />
         {canOpenCalendar && (
           <>
-            <button className="icon-button" type="button" aria-label="Abrir calendário" onClick={() => {
+            <button className="icon-button" type="button" aria-label={`Abrir calendário de ${label}`} onClick={() => {
               try { picker.current?.showPicker() } catch { field.current?.focus() }
             }}><CalendarDays size={17} aria-hidden="true" /></button>
             <input className="movement-date-picker" ref={picker} type="date" tabIndex={-1} aria-hidden="true"

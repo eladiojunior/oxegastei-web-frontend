@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff, Plus } from 'lucide-react'
 import { formatDate, localDate, monthDate, shiftMonth } from './dates'
 import MonthPicker from './MonthPicker'
+import NatureChart, { useNatureNames } from './NatureChart'
 import { currency } from './money'
 import { ApiError } from './services/api'
 import type { EntryType } from './services/domain'
@@ -77,6 +78,8 @@ function summarize(entries: Movement[]) {
 }
 
 export default function Dashboard({ name, period, onPeriodChange, ...props }: DashboardProps) {
+  const [natureType, setNatureType] = useState<EntryType>(1)
+  const names = useNatureNames(props.token, props.onSessionExpired)
   const futurePeriod = period > localDate(new Date()).slice(0, 7)
   return (
     <div className="page-wrap dashboard-page">
@@ -89,13 +92,17 @@ export default function Dashboard({ name, period, onPeriodChange, ...props }: Da
         </div>
         <MonthPicker period={period} onChange={onPeriodChange} label="Mês da visão geral" />
       </header>
-      <DashboardMonth key={period} period={period} {...props} />
+      <DashboardMonth key={period} period={period} {...props} names={names} natureType={natureType} onNatureTypeChange={setNatureType} />
       <footer className="footer-note"><span>Oxe, Gastei! · Seu dinheiro com mais clareza</span></footer>
     </div>
   )
 }
 
-function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMovements, onSessionExpired }: Omit<DashboardProps, 'name' | 'onPeriodChange'>) {
+function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMovements, onSessionExpired, names, natureType, onNatureTypeChange }: Omit<DashboardProps, 'name' | 'onPeriodChange'> & {
+  names: ReturnType<typeof useNatureNames>
+  natureType: EntryType
+  onNatureTypeChange: (type: EntryType) => void
+}) {
   const currentPeriod = localDate(new Date()).slice(0, 7)
   const futurePeriod = period > currentPeriod
   const timelineIncludesFuture = shiftMonth(period, 3) > currentPeriod
@@ -171,7 +178,7 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
 
   return (
     <>
-      {income && expenses ? (
+      {income && expenses && month.data ? (
         <>
           <section className="overview-grid" aria-label="Resumo financeiro">
             <article className="balance-card">
@@ -228,6 +235,9 @@ function DashboardMonth({ period, token, showBalance, onToggleBalance, onOpenMov
               </dl>
             </section>
           </div>
+          <NatureChart names={names} type={natureType} onChange={onNatureTypeChange}
+            entries={natureType === 1 ? month.data.expenses : month.data.income}
+            month={longMonth.format(monthDate(period))} showBalance={showBalance} />
         </>
       ) : (
         <section className="panel dashboard-load" aria-label="Resumo financeiro">
