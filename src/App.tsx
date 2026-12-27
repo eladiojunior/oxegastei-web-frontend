@@ -8,6 +8,7 @@ import AuthScreen from './AuthScreen'
 import BankingPage from './BankingPage'
 import Dashboard from './Dashboard'
 import HelpPage from './HelpPage'
+import LandingPage from './LandingPage'
 import MovementSearch from './MovementSearch'
 import { localDate } from './dates'
 import DomainPage, { domainTitles } from './DomainPage'
@@ -48,6 +49,7 @@ function AppShell() {
   const menuClose = useRef<HTMLButtonElement>(null)
 
   const onAuthenticated = useCallback((nextSession: LoginResponse) => {
+    window.history.replaceState(null, '', '/app')
     persistSession(nextSession)
     setSession(nextSession)
     setSessionExpired(false)
@@ -85,6 +87,8 @@ function AppShell() {
   }, [menuOpen])
 
   if (!session) {
+    if (window.location.pathname === '/' && window.location.hostname !== 'app.oxegastei.com.br'
+      && !sessionExpired && window.location.hash !== '#login') return <LandingPage />
     return <AuthScreen onAuthenticated={onAuthenticated} initialMessage={sessionExpired ? 'Sua sessão expirou. Entre novamente.' : ''} />
   }
 

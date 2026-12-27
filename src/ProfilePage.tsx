@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Bell, ChevronLeft, ChevronRight, History, KeyRound, LogOut, Mail, X } from 'lucide-react'
 import { LegalLinks } from './LegalPage'
+import Support from './Support'
 import { ApiError } from './services/api'
 import type { LoginResponse } from './services/auth'
 import {
@@ -201,6 +202,7 @@ export default function ProfilePage({ session, onSignOut, onSessionExpired, onPr
         <h2 id="profile-legal-title">Termos e privacidade</h2>
         <nav className="profile-legal-links" aria-labelledby="profile-legal-title"><LegalLinks /></nav>
       </section>
+      <Support />
       {modal && <ProfileDialog
         kind={modal} token={token} userId={claims.sub} accesses={accesses}
         onClose={() => setModal(null)} onRetry={reload} onSessionExpired={onSessionExpired}
