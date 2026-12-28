@@ -1,0 +1,17 @@
+[Unit]
+Description=Atualizar imagens aprovadas do Oxe, Gastei!
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/oxegastei/deploy/deploy.py
+StateDirectory=oxegastei-deploy
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=25min
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+Environment=DOCKER_CONFIG=/var/lib/oxegastei-deploy/docker
