@@ -1,0 +1,14 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Identidade de envio do Oxe, Gastei! com DNS no Registro.br.
+Resources:
+  Dominio:
+    Type: AWS::SES::EmailIdentity
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      EmailIdentity: oxegastei.com.br
+      DkimSigningAttributes:
+        NextSigningKeyLength: RSA_2048_BIT
+      MailFromAttributes:
+        MailFromDomain: mail.oxegastei.com.br
+        BehaviorOnMxFailure: USE_DEFAULT_VALUE
