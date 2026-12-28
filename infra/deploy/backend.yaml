@@ -1,0 +1,32 @@
+services:
+  backend:
+    image: ${IMAGE:?}
+    container_name: oxegastei-backend
+    restart: unless-stopped
+    mem_limit: 768m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file: backend.env
+    environment:
+      QUARKUS_HTTP_PORT: "8080"
+      MP_JWT_VERIFY_PUBLICKEY_LOCATION: /app/secrets/publicKey.pem
+      SMALLRYE_JWT_SIGN_KEY_LOCATION: /app/secrets/privateKey.pem
+    volumes:
+      - ./keys:/app/secrets:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/q/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    networks: [oxegastei-web, oxegastei-db]
+networks:
+  oxegastei-db:
+    external: true
+  oxegastei-web:
+    external: true

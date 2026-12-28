@@ -1,0 +1,10 @@
+[Unit]
+Description=Conferir versoes do Oxe, Gastei! no GitHub
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=5min
+RandomizedDelaySec=20s
+
+[Install]
+WantedBy=timers.target

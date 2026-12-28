@@ -1,0 +1,17 @@
+services:
+  frontend:
+    image: ${IMAGE:?}
+    container_name: oxegastei-frontend
+    restart: unless-stopped
+    mem_limit: 128m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks: [oxegastei-web]
+networks:
+  oxegastei-web:
+    external: true
