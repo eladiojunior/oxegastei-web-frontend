@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Servidor Linux do Oxe, Gastei! em Sao Paulo, com SSH pelo console Lightsail.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+Resources:
+  Servidor:
+    Type: AWS::Lightsail::Instance
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Manter os agendamentos do Quarkus ativos em uma instancia de 2 GB.
+        must:
+          - Restringir SSH ao Lightsail Connect.
+          - Manter as portas internas da aplicacao fechadas para a internet.
+    Properties:
+      InstanceName: !Ref AWS::StackName
+      AvailabilityZone: sa-east-1a
+      BlueprintId: ubuntu_24_04
+      BundleId: small_3_1
+      IpAddressType: dualstack
+      Networking:
+        Ports:
+          - FromPort: 22
+            ToPort: 22
+            Protocol: tcp
+            CidrListAliases:
+              - lightsail-connect
+          - FromPort: 80
+            ToPort: 80
+            Protocol: tcp
+            Cidrs:
+              - 0.0.0.0/0
+          - FromPort: 443
+            ToPort: 443
+            Protocol: tcp
+            Cidrs:
+              - 0.0.0.0/0
+  IpEstatico:
+    Type: AWS::Lightsail::StaticIp
+    DependsOn: Servidor
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Manter o mesmo IPv4 publico ao parar e iniciar a instancia.
+        must:
+          - Manter o endereco associado ao servidor para evitar cobranca por IP ocioso.
+    Properties:
+      StaticIpName: !Sub '${AWS::StackName}-ip'
+      AttachedTo: !Ref AWS::StackName
+Outputs:
+  IPv4Publico:
+    Description: IPv4 estatico para DNS e lista de acesso do MongoDB Atlas.
+    Value: !GetAtt IpEstatico.IpAddress
